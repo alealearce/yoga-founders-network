@@ -36,6 +36,9 @@ async function count(table: string, filter: string): Promise<number | null> {
 }
 
 const METRICS: [string, string, string][] = [
+  // The admin's Google script reads this for the member count, so it needs no
+  // database key of its own.
+  ['profiles_total', 'profiles', ''],
   ['listings_total', 'listings', ''],
   ['listings_verified', 'listings', 'is_verified=eq.true'],
   ['leads_total', 'leads', ''],
