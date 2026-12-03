@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Star } from "lucide-react";
+import Link from "next/link";
+import { Star, HeartHandshake } from "lucide-react";
 
 interface ReviewFormProps {
   listingId: string;
@@ -15,9 +16,11 @@ export default function ReviewForm({ listingId, listingName }: ReviewFormProps) 
   const [body,      setBody]      = useState("");
   const [status,    setStatus]    = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message,   setMessage]   = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setNeedsSignIn(false);
     if (rating === 0) { setStatus("error"); setMessage("Please select a star rating."); return; }
     setStatus("loading");
     try {
@@ -33,6 +36,7 @@ export default function ReviewForm({ listingId, listingName }: ReviewFormProps) 
         setRating(0); setName(""); setBody("");
       } else {
         setStatus("error");
+        setNeedsSignIn(res.status === 401);
         setMessage(data.error ?? "Something went wrong.");
       }
     } catch {
@@ -58,7 +62,7 @@ export default function ReviewForm({ listingId, listingName }: ReviewFormProps) 
 
       {status === "success" ? (
         <div className="py-6 text-center">
-          <div className="text-3xl mb-3">🙏</div>
+          <HeartHandshake size={32} className="mx-auto mb-3 text-on-surface-variant" aria-hidden />
           <p className="font-serif text-lg text-on-surface mb-1">Thank you!</p>
           <p className="font-sans text-sm text-on-surface-variant">{message}</p>
         </div>
@@ -128,7 +132,18 @@ export default function ReviewForm({ listingId, listingName }: ReviewFormProps) 
           </div>
 
           {status === "error" && (
-            <p className="font-sans text-sm text-red-500">{message}</p>
+            <p className="font-sans text-sm text-red-500">
+              {message}
+              {needsSignIn && (
+                <>
+                  {" "}
+                  <Link href="/login" className="underline font-semibold">Sign in</Link>
+                  {" or "}
+                  <Link href="/signup" className="underline font-semibold">create a free account</Link>
+                  {", then send it again."}
+                </>
+              )}
+            </p>
           )}
 
           <button
