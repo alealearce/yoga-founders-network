@@ -22,7 +22,7 @@ const urlField = z.preprocess(
 );
 
 // Short text an owner may clear: an empty box is stored as null, never "".
-// (The listing page's meta description is \`tagline ?? description\`; an empty
+// (The listing page's meta description is `tagline ?? description`; an empty
 // string there would blank it.)
 const textField = (max: number) =>
   z.preprocess(
