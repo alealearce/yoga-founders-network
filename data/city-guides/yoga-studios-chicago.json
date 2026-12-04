@@ -3,11 +3,32 @@
   "city": "Chicago",
   "country": "United States",
   "title": "Yoga Studios in Chicago",
-  "generatedAt": "2026-08-19",
-  "studioCount": 15,
+  "generatedAt": "2026-12-04",
+  "studioCount": 16,
   "verifiedCount": 0,
   "ratedCount": 0,
-  "topStyles": [],
+  "topStyles": [
+    {
+      "style": "Hatha",
+      "count": 1
+    },
+    {
+      "style": "Vinyasa",
+      "count": 1
+    },
+    {
+      "style": "Yin",
+      "count": 1
+    },
+    {
+      "style": "Restorative",
+      "count": 1
+    },
+    {
+      "style": "Meditation",
+      "count": 1
+    }
+  ],
   "entries": [
     {
       "name": "105F Yoga",
@@ -28,6 +49,28 @@
       "styles": [],
       "levels": [],
       "languages": [],
+      "verified": false,
+      "rating": null
+    },
+    {
+      "name": "Bloom Yoga Studio",
+      "url": "/yogastudio/bloom-yoga-studio-chicago-wr6yw",
+      "address": "4663 N. Rockwell St., Chicago, IL 60625",
+      "website": "https://www.bloomyogastudio.com/",
+      "styles": [
+        "Hatha",
+        "Vinyasa",
+        "Yin",
+        "Restorative",
+        "Meditation",
+        "Prenatal & Postnatal"
+      ],
+      "levels": [
+        "All Levels"
+      ],
+      "languages": [
+        "English"
+      ],
       "verified": false,
       "rating": null
     },

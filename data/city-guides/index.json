@@ -5,7 +5,7 @@
     "country": "United States",
     "title": "Yoga Studios in New York",
     "studioCount": 71,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-seattle",
@@ -13,7 +13,7 @@
     "country": "United States",
     "title": "Yoga Studios in Seattle",
     "studioCount": 40,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-toronto",
@@ -21,7 +21,7 @@
     "country": "Canada",
     "title": "Yoga Studios in Toronto",
     "studioCount": 40,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-los-angeles",
@@ -29,7 +29,7 @@
     "country": "United States",
     "title": "Yoga Studios in Los Angeles",
     "studioCount": 35,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-ottawa",
@@ -37,7 +37,7 @@
     "country": "Canada",
     "title": "Yoga Studios in Ottawa",
     "studioCount": 21,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-portland",
@@ -45,7 +45,7 @@
     "country": "United States",
     "title": "Yoga Studios in Portland",
     "studioCount": 21,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-vancouver",
@@ -53,7 +53,7 @@
     "country": "Canada",
     "title": "Yoga Studios in Vancouver",
     "studioCount": 20,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-san-diego",
@@ -61,7 +61,7 @@
     "country": "United States",
     "title": "Yoga Studios in San Diego",
     "studioCount": 20,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-washington",
@@ -69,7 +69,7 @@
     "country": "United States",
     "title": "Yoga Studios in Washington",
     "studioCount": 20,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-san-francisco",
@@ -77,7 +77,7 @@
     "country": "United States",
     "title": "Yoga Studios in San Francisco",
     "studioCount": 19,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-calgary",
@@ -85,7 +85,15 @@
     "country": "Canada",
     "title": "Yoga Studios in Calgary",
     "studioCount": 18,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
+  },
+  {
+    "slug": "yoga-studios-chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "title": "Yoga Studios in Chicago",
+    "studioCount": 16,
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-phoenix",
@@ -93,15 +101,7 @@
     "country": "United States",
     "title": "Yoga Studios in Phoenix",
     "studioCount": 16,
-    "generatedAt": "2026-08-19"
-  },
-  {
-    "slug": "yoga-studios-chicago",
-    "city": "Chicago",
-    "country": "United States",
-    "title": "Yoga Studios in Chicago",
-    "studioCount": 15,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   },
   {
     "slug": "yoga-studios-montreal",
@@ -109,6 +109,6 @@
     "country": "Canada",
     "title": "Yoga Studios in Montreal",
     "studioCount": 15,
-    "generatedAt": "2026-08-19"
+    "generatedAt": "2026-12-04"
   }
 ]
