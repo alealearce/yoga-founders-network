@@ -21,15 +21,24 @@ const urlField = z.preprocess(
     .optional()
 );
 
+// Short text an owner may clear: an empty box is stored as null, never "".
+// (The listing page's meta description is \`tagline ?? description\`; an empty
+// string there would blank it.)
+const textField = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : typeof v === 'string' ? v.trim() : v),
+    z.string().max(max).nullable().optional()
+  );
+
 // zod strips unknown keys by default, so name, slug, type, city, country,
 // status, owner_id, plan, is_featured, is_verified, email and invite_token
 // can never reach the update through this schema.
 export const ListingEditSchema = z.object({
-  tagline: z.string().trim().max(160).nullable().optional(),
+  tagline: textField(160),
   description: z.string().trim().max(LISTING_LIMITS.description).optional(),
   website: urlField,
-  phone: z.string().trim().max(40).nullable().optional(),
-  address: z.string().trim().max(200).nullable().optional(),
+  phone: textField(40),
+  address: textField(200),
   yoga_styles: z
     .array(z.string().refine((s) => STYLE_LABELS.includes(s), 'Unknown yoga style'))
     .max(12)

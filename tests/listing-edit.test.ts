@@ -69,3 +69,10 @@ test('editReasons: two links and a spam word are refused', () => {
   }));
   assert.ok(spam.some((r) => /words a yoga listing should not need/.test(r)));
 });
+
+test('an emptied tagline, phone or address is stored as null, not an empty string', () => {
+  const r = ListingEditSchema.parse({ tagline: '  ', phone: '', address: '' });
+  assert.equal(r.tagline, null);
+  assert.equal(r.phone, null);
+  assert.equal(r.address, null);
+});
