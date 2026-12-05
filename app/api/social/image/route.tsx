@@ -32,6 +32,7 @@
  */
 
 import { ImageResponse } from 'next/og';
+import { loadCardFonts } from '@/lib/social/card-fonts';
 import { NextRequest } from 'next/server';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -63,31 +64,7 @@ const PURPLE_B = '#2d1b69';
 const W = 1080;
 const H = 1350;
 
-// ── Fonts (fetched once from jsDelivr/fontsource, cached in module scope) ─────
-const FONT_FILES = {
-  serif:     'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif@5.0.18/files/noto-serif-latin-500-normal.woff',
-  serifBold: 'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif@5.0.18/files/noto-serif-latin-700-normal.woff',
-  sans:      'https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.0.18/files/manrope-latin-500-normal.woff',
-  sansBold:  'https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.0.18/files/manrope-latin-700-normal.woff',
-  sansBlack: 'https://cdn.jsdelivr.net/npm/@fontsource/manrope@5.0.18/files/manrope-latin-800-normal.woff',
-} as const;
-
-let fontCache: { name: string; data: ArrayBuffer; weight: 400 | 500 | 700 | 800; style: 'normal' }[] | null = null;
-
-async function loadFonts() {
-  if (fontCache) return fontCache;
-  const [serif, serifBold, sans, sansBold, sansBlack] = await Promise.all(
-    Object.values(FONT_FILES).map((u) => fetch(u).then((r) => r.arrayBuffer()))
-  );
-  fontCache = [
-    { name: 'Noto Serif', data: serif, weight: 500, style: 'normal' },
-    { name: 'Noto Serif', data: serifBold, weight: 700, style: 'normal' },
-    { name: 'Manrope', data: sans, weight: 500, style: 'normal' },
-    { name: 'Manrope', data: sansBold, weight: 700, style: 'normal' },
-    { name: 'Manrope', data: sansBlack, weight: 800, style: 'normal' },
-  ];
-  return fontCache;
-}
+// Fonts: lib/social/card-fonts.ts (brand fonts plus a fallback for ₹, €, accents).
 
 // ── Flower of Life mark (the YFN logo glyph) ─────────────────────────────────
 // `color` only selects the dark/light variant of the real mark.
@@ -448,7 +425,7 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const type = q.get('type') || 'blog';
   const slide = Number(q.get('slide') ?? 0);
-  const fonts = await loadFonts();
+  const fonts = await loadCardFonts();
   const opts = { width: W, height: H, fonts, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } } as const;
 
   if (type === 'showcase') {
