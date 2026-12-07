@@ -19,10 +19,6 @@
     {
       "path": "/api/admin/daily-blog",
       "schedule": "7 22 * * *"
-    },
-    {
-      "path": "/api/admin/daily-social?kind=showcase",
-      "schedule": "0 16 * * *"
     }
   ]
 }

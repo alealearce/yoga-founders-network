@@ -46,8 +46,14 @@ const PLATFORM_ENV: Record<Platform, { account: string; requires?: string[] }> =
 const ORDER: Platform[] = ['instagram', 'facebook', 'linkedin', 'twitter', 'threads', 'bluesky', 'pinterest'];
 
 // Paused 2026-10-08 (owner): 30 days of posts drew ~0 impressions on X and
-// Pinterest, and Pinterest rejected pins. Empty this list to turn them back on.
-const PAUSED: Platform[] = ['twitter', 'pinterest'];
+// Pinterest, and Pinterest rejected pins.
+// ALL paused 2026-12-06 (owner): Blotato moved to per-account pricing and the
+// YFN Instagram and LinkedIn page were removed from Blotato (27 posts, 79 views
+// in 30 days, 0 site visits). With every platform paused, configuredPlatforms()
+// is empty: the showcase and spotlight posts send nothing and /api/health
+// reports social as 'skipped'. Set this back to ['twitter', 'pinterest'] and
+// reconnect the accounts in Blotato (new ids go in the env) to turn it back on.
+const PAUSED: Platform[] = [...ORDER];
 
 // Platforms that only accept a SINGLE image via Blotato — excluded from any
 // multi-image carousel post (Threads rejects the extra slides).

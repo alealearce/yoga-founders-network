@@ -135,6 +135,8 @@ async function showcaseQueueHasWork(url: string, key: string): Promise<boolean> 
 }
 
 async function checkSocialFresh(): Promise<Status> {
+  // Social posting paused 2026-12-06 (lib/social/blotato.ts PAUSED): nothing to judge.
+  if (configuredPlatforms().length === 0) return 'skipped';
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return 'fail';
