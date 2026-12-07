@@ -116,9 +116,15 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-16 pt-8 border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-sans text-xs text-on-surface-variant/60">
-            © {new Date().getFullYear()} Yoga Founders Network. All rights reserved.
-          </p>
+          <div className="flex flex-col items-center sm:items-start gap-1">
+            <p className="font-sans text-xs text-on-surface-variant/60">
+              © {new Date().getFullYear()} Yoga Founders Network. All rights reserved.
+            </p>
+            {/* Credit line, his call 2026-12-07: "Built by Alejandro Arce. Want this for your business?" (replaces the 2026-07-24 no-byline rule for this one line) */}
+            <a href="https://alejandroarce.com/marketing/?utm_source=yogafoundersnetwork&utm_medium=footer&utm_campaign=built-by" className="font-sans text-xs text-on-surface-variant/60 underline underline-offset-2 hover:text-on-surface-variant transition-colors duration-300">
+              Built by Alejandro Arce. Want this for your business?
+            </a>
+          </div>
           <div className="flex items-center gap-6">
             {FOOTER_LINKS.legal.map(link => (
               <Link
