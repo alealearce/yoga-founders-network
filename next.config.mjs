@@ -44,6 +44,12 @@ const nextConfig = {
       // Nirvana Yoga School: two keyword-titled listings merged into one (2026-10-12).
       { source: '/retreatcenter/3-day-meditation-retreat-rishikesh-rishikesh-6i2xr', destination: '/yogaschool/nirvana-yoga-school-rishikesh-6i2xr', permanent: true },
       { source: '/yogaproducts/200-hour-yoga-course-rishikesh-rishikesh-04fj6',      destination: '/yogaschool/nirvana-yoga-school-rishikesh-6i2xr', permanent: true },
+
+      // Rishikesh doubles merged (2026-12-09): the second copy of each school is hidden.
+      { source: '/yogaschool/samadhi-yoga-ashram-rishikesh',     destination: '/yogaschool/samadhi-yoga-ashram-rishikesh-7mmdo', permanent: true },
+      { source: '/listing/samadhi-yoga-ashram-rishikesh',        destination: '/yogaschool/samadhi-yoga-ashram-rishikesh-7mmdo', permanent: true },
+      { source: '/yogaschool/ekattva-yogshala-rishikesh-t4pt5',  destination: '/retreatcenter/ekattva-yoshala-rishikesh-8ja0i',  permanent: true },
+      { source: '/listing/ekattva-yogshala-rishikesh-t4pt5',     destination: '/retreatcenter/ekattva-yoshala-rishikesh-8ja0i',  permanent: true },
     ];
   },
 

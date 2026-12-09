@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  screenListing, checkSpotlightDraft, quotedPassages, websiteHost, isSharedHost,
+  screenListing, checkSpotlightDraft, quotedPassages, websiteHost, isSharedHost, sameBusinessName,
   DAILY_AUTO_APPROVE_CAP, type ScreenContext,
 } from '../lib/moderation/screen';
 
@@ -63,6 +63,29 @@ test('same website and type as an existing listing is held; another type is not'
   const dup = { name: 'Samadhi Yoga Ashram', type: 'school', status: 'approved', sameHost: true, sameEmail: false };
   assert.match(screenListing(school, { ...quiet, related: [dup] }).join(' '), /Possible duplicate/);
   assert.deepEqual(screenListing(school, { ...quiet, related: [{ ...dup, type: 'retreat' }] }), []);
+});
+
+test('same website and nearly the same name is held under any type', () => {
+  // Real pair, 2026-10-12 and 2026-11-10: the second came in as a retreat with a typo.
+  const ekattva = { ...school, name: 'Ekattva Yoshala', type: 'retreat', website: 'https://www.ekattvayogshala.com/' };
+  const first = { name: 'Ekattva Yogshala', type: 'school', status: 'approved', sameHost: true, sameEmail: false };
+  assert.match(
+    screenListing(ekattva, { ...quiet, related: [first] }).join(' '),
+    /Possible duplicate: "Ekattva Yogshala" \(school, approved\) uses the same website and nearly the same name/
+  );
+  // Real pair from one website: a school and its retreats are two listings, not one twice.
+  const retreats = { ...school, name: 'Salt Spring Centre of Yoga Retreats', type: 'retreat', website: 'https://saltspringcentre.com' };
+  const training = { name: 'Salt Spring Centre of Yoga Teacher Training', type: 'school', status: 'approved', sameHost: true, sameEmail: true };
+  assert.deepEqual(screenListing(retreats, { ...quiet, related: [training] }), []);
+});
+
+test('sameBusinessName: case, punctuation and a typo or two, not a different offer', () => {
+  assert.equal(sameBusinessName('Samadhi Yoga Ashram', 'samadhi yoga ashram.'), true);
+  assert.equal(sameBusinessName('Tarang Yoga Ashram & School', 'Tarang Yoga Ashram and School'), true);
+  assert.equal(sameBusinessName('Ekattva Yogshala', 'Ekattva Yoshala'), true);
+  assert.equal(sameBusinessName('Modo Yoga East Vancouver', 'Modo Yoga Teacher Training Vancouver'), false);
+  assert.equal(sameBusinessName('Rishikesh Yoga Valley', 'Retreat Yoga Valley'), false);
+  assert.equal(sameBusinessName('Y7', 'Y8'), false);
 });
 
 test('a school can list many workshops; the same workshop twice is held', () => {

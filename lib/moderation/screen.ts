@@ -91,6 +91,36 @@ export function isSharedHost(host: string): boolean {
   return SHARED_HOSTS.test(host);
 }
 
+function nameKey(name: string): string {
+  return normalizeText(name).replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * One business typed twice: the same name once case and punctuation are set
+ * aside, or a typo or two apart ("Ekattva Yogshala" / "Ekattva Yoshala").
+ * A second offer from one website carries a different name ("Salt Spring
+ * Centre of Yoga Teacher Training" / "... Retreats") and is not caught.
+ */
+export function sameBusinessName(a: string, b: string): boolean {
+  const x = nameKey(a);
+  const y = nameKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  return Math.min(x.length, y.length) >= 8 && editDistance(x, y) <= 2;
+}
+
 /** Reasons to hold a new listing for Alejandro. Empty = clean. */
 export function screenListing(input: ScreenInput, ctx: ScreenContext): string[] {
   const reasons: string[] = [];
@@ -119,12 +149,20 @@ export function screenListing(input: ScreenInput, ctx: ScreenContext): string[] 
   for (const other of ctx.related) {
     if (other.status === 'rejected') {
       reasons.push(`You rejected "${other.name}" from the same ${other.sameEmail ? 'email' : 'website'} before.`);
-    } else if (
-      other.sameHost && other.type === input.type &&
-      // One school lists many workshops from one website; only the same workshop twice is a duplicate.
-      (input.type !== 'workshop' || normalizeText(other.name) === normalizeText(input.name))
-    ) {
-      reasons.push(`Possible duplicate: "${other.name}" (${other.type}, ${other.status}) uses the same website.`);
+    } else if (other.sameHost) {
+      const sameType = other.type === input.type;
+      const duplicate = input.type === 'workshop'
+        // One school lists many workshops from one website; only the same workshop twice is a duplicate.
+        ? normalizeText(other.name) === normalizeText(input.name)
+        // A second listing under another type is still a duplicate when the name is the same
+        // business (Ekattva Yogshala came in again as a retreat, "Ekattva Yoshala", 2026-11-10).
+        : sameType || sameBusinessName(other.name, input.name);
+      if (duplicate) {
+        reasons.push(
+          `Possible duplicate: "${other.name}" (${other.type}, ${other.status}) uses the same website` +
+          `${sameType ? '' : ' and nearly the same name'}.`
+        );
+      }
     }
   }
 
