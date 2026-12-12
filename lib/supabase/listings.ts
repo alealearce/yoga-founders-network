@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Listing, ListingType } from './types';
+import { PUBLIC_LISTING_COLUMNS } from '@/lib/supabase/public-columns';
 
 // The type pages (/yogastudio, /yogateacher, /yogaschool, ...) load every
 // approved listing of a type; the browser then sorts by distance and filters.
@@ -19,7 +20,7 @@ export async function fetchApprovedListings(
   for (let from = 0; ; from += LISTINGS_PAGE_SIZE) {
     const { data, count, error } = await supabase
       .from('listings')
-      .select('*', { count: 'exact' })
+      .select<string, Listing>(PUBLIC_LISTING_COLUMNS, { count: 'exact' })
       .eq('status', 'approved')
       .eq('type', type)
       .order('is_featured', { ascending: false })

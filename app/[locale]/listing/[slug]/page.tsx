@@ -11,6 +11,7 @@ import YogaSilhouette from "@/components/ui/YogaSilhouette";
 import CoverImage from "@/components/ui/CoverImage";
 import ReviewForm from "@/components/reviews/ReviewForm";
 import ListingJsonLd from "@/components/directory/ListingJsonLd";
+import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 // lucide-react has no TikTok brand mark — small inline glyph, same sizing API.
 function TikTokIcon({ size = 16 }: { size?: number }) {
@@ -60,7 +61,7 @@ export default async function ListingPage({ params }: Props) {
   const [listingRes, reviewsRes] = await Promise.all([
     supabase
       .from("listings")
-      .select("*")
+      .select<string, Listing>(PUBLIC_LISTING_COLUMNS)
       .eq("slug", slug)
       .eq("status", "approved")
       .single(),

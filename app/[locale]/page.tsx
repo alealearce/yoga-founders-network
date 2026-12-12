@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import ListingCard from "@/components/directory/ListingCard";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
+import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 export const metadata: Metadata = {
   title: SITE.tagline,
@@ -35,7 +36,7 @@ export default async function HomePage() {
   const [listingsRes, postsRes, registerRes] = await Promise.all([
     supabase
       .from("listings")
-      .select("*")
+      .select<string, Listing>(PUBLIC_LISTING_COLUMNS)
       .eq("status", "approved")
       .eq("is_featured", true)
       .order("rating_avg", { ascending: false })
