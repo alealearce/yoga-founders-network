@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/jsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -42,7 +43,7 @@ export default function AboutPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(aboutSchema) }}
       />
       {/* Hero — Mission Statement */}
       <section className="pt-32 pb-20 bg-surface-card border-b border-outline-variant/20">

@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/jsonLd";
 import type { Metadata } from "next";
 import { Instrument_Serif, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -112,11 +113,11 @@ export default async function LocaleLayout({
       <body className="font-sans bg-bg text-on-surface antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationSchema) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}
         />
         <Navbar />
         <main>{children}</main>
