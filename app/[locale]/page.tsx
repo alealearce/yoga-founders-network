@@ -11,8 +11,9 @@ import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 export const metadata: Metadata = {
   // Says what the site is (search results and AI answers read the title);
-  // the tagline stays on the page.
-  title: "Yoga Studios, Teachers & Retreats Directory",
+  // the tagline stays on the page. absolute: the layout's template does not
+  // reach a page in its own segment, so the brand is written out here.
+  title: { absolute: `Yoga Studios, Teachers & Retreats Directory — ${SITE.name}` },
   description: SITE.description,
   alternates: { canonical: SITE.url },
   openGraph: {
