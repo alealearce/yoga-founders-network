@@ -625,7 +625,7 @@ export default function RetreatChecklistPage() {
             Retreat Leaders · Free Tool
           </p>
           <h1 className="font-serif text-display-md text-on-surface mb-4">
-            Retreat Planning<br />Checklist Generator
+            Retreat Planning{' '}<br />Checklist Generator
           </h1>
           <p className="font-sans text-lg text-on-surface-variant max-w-xl leading-relaxed">
             Generate a comprehensive, personalized checklist for your next yoga retreat — from venue search to post-retreat follow-up, with pro tips tailored to your situation.

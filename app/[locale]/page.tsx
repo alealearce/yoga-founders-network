@@ -10,7 +10,9 @@ import YogaSilhouette from "@/components/ui/YogaSilhouette";
 import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 export const metadata: Metadata = {
-  title: SITE.tagline,
+  // Says what the site is (search results and AI answers read the title);
+  // the tagline stays on the page.
+  title: "Yoga Studios, Teachers & Retreats Directory",
   description: SITE.description,
   alternates: { canonical: SITE.url },
   openGraph: {

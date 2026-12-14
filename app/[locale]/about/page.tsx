@@ -55,7 +55,7 @@ export default function AboutPage() {
             className="font-serif text-on-surface leading-[1.05] tracking-tight"
             style={{ fontSize: "clamp(2.8rem, 7vw, 6rem)" }}
           >
-            Help Yoga Grow its<br />
+            Help Yoga Grow its{' '}<br />
             <em className="not-italic text-on-surface/40">Impact in Society.</em>
           </h1>
         </div>

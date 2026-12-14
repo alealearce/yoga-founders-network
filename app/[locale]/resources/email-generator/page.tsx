@@ -272,7 +272,7 @@ export default function EmailGeneratorPage() {
             Studio Owners · Free Tool
           </p>
           <h1 className="font-serif text-display-md text-on-surface mb-4">
-            Re-Engagement Email<br />Sequence Generator
+            Re-Engagement Email{' '}<br />Sequence Generator
           </h1>
           <p className="font-sans text-lg text-on-surface-variant max-w-xl leading-relaxed">
             Generate a complete 7-email sequence to win back dormant students — tailored to your studio's voice, tone, and welcome-back offer.
