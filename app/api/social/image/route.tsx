@@ -36,6 +36,7 @@
 
 import { ImageResponse } from 'next/og';
 import { loadCardFonts } from '@/lib/social/card-fonts';
+import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/server';
 import { NextRequest } from 'next/server';
 import { readFileSync } from 'fs';
@@ -426,7 +427,7 @@ function StoryCta({ name, url }: { name: string; url: string }) {
  * Satori cannot decode WebP/AVIF, and CDNs (Squarespace, Unsplash) serve them
  * via content negotiation — an <img> pointing at such a URL renders as a black
  * void (the Susan Horning hero bug). Fetch the photo server-side forcing
- * JPEG/PNG and inline it as a data URI; null = no usable photo, and the hero
+ * JPEG/PNG (WebP and AVIF are converted) and inline it as a data URI; null = no usable photo, and the hero
  * components render a branded photo-less variant instead.
  */
 async function proxyPhoto(url: string | null): Promise<string | null> {
@@ -438,9 +439,15 @@ async function proxyPhoto(url: string | null): Promise<string | null> {
     });
     if (!res.ok) return null;
     const ct = (res.headers.get('content-type') || '').split(';')[0].trim();
-    if (!['image/jpeg', 'image/png', 'image/gif'].includes(ct)) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > 8_000_000) return null;
+    // A phone photo is compressed to WebP in the browser before upload, so
+    // convert it here: refusing it cost the teacher their face on the card.
+    if (ct === 'image/webp' || ct === 'image/avif') {
+      const jpeg = await sharp(buf).rotate().resize({ width: 1400, withoutEnlargement: true }).flatten({ background: CREAM }).jpeg({ quality: 82 }).toBuffer();
+      return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+    }
+    if (!['image/jpeg', 'image/png', 'image/gif'].includes(ct)) return null;
     return `data:${ct};base64,${buf.toString('base64')}`;
   } catch {
     return null;
@@ -459,11 +466,7 @@ export async function GET(req: NextRequest) {
     const { data } = await supabase
       .from('listings').select('name, type, city, images').eq('slug', q.get('slug') ?? '').eq('status', 'approved').maybeSingle();
     if (!data) return new Response('Not found', { status: 404 });
-    // Satori cannot read WebP, and that is what a compressed phone photo is.
-    // Next's own image route hands back a JPEG at a sensible size.
-    const photo = data.images?.[0];
-    const jpeg = photo ? `${req.nextUrl.origin}/_next/image?url=${encodeURIComponent(photo)}&w=1080&q=75` : null;
-    const img = (await proxyPhoto(jpeg)) ?? (await proxyPhoto(photo ?? null));
+    const img = await proxyPhoto(data.images?.[0] ?? null);
     const kind = `Yoga ${data.type}`;
     return new ImageResponse(<MemberCard img={img} name={data.name} kind={kind} city={data.city ?? ''} />, opts);
   }
