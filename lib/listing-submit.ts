@@ -29,8 +29,6 @@ export const EMPTY_SUBMISSION = {
   social_youtube:    '',
   social_tiktok:     '',
   notes:             '',
-  founder_story:     {} as Record<string, string>,
-  story_opt_out:     false,
 };
 
 export type Submission = typeof EMPTY_SUBMISSION;

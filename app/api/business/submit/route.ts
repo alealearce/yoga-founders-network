@@ -122,8 +122,10 @@ export async function POST(req: NextRequest) {
         slug,
         live,
         ...(live ? { url: listingUrl } : {}),
+        // The private edit link, for the person who just made this listing. Never cache it.
+        token: inserted.invite_token,
       },
-      { status: 201 }
+      { status: 201, headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err) {
     console.error('[business/submit] error:', err);

@@ -25,6 +25,9 @@
  *     3  cta    — "Read {first name}'s spotlight" + short URL
  *     params: img, name, kind, city, quote, blurb, url
  *
+ *   ?type=member&slug=<listing slug>   one card a member can post themselves.
+ *     Reads the live listing, so it can only show what the directory shows.
+ *
  * Fully param-driven so previews and the founder-story pipeline share one renderer.
  * Design language mirrors the existing @yogafoundersnetwork grid: warm cream +
  * ink, Flower-of-Life mark, Noto Serif headlines, Manrope for the bold templates,
@@ -33,6 +36,7 @@
 
 import { ImageResponse } from 'next/og';
 import { loadCardFonts } from '@/lib/social/card-fonts';
+import { createAdminClient } from '@/lib/supabase/server';
 import { NextRequest } from 'next/server';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -339,6 +343,28 @@ function StoryHero({ img, name, kind, city }: { img: string | null; name: string
   );
 }
 
+function MemberCard({ img, name, kind, city }: { img: string | null; name: string; kind: string; city: string }) {
+  return (
+    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', background: CREAM, padding: '64px' }}>
+      {img ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={img} alt="" width={952} height={860} style={{ width: 952, height: 860, objectFit: 'cover' }} />
+      ) : (
+        <div style={{ width: 952, height: 860, display: 'flex', alignItems: 'center', justifyContent: 'center', background: CREAM_DEEP }}>
+          <FlowerOfLife size={520} />
+        </div>
+      )}
+      <div style={{ display: 'flex', fontFamily: 'Noto Serif', fontWeight: 500, fontSize: `${fit(name, 72, 54, 42)}px`, lineHeight: 1.1, color: INK, marginTop: '40px' }}>{name}</div>
+      <div style={{ display: 'flex', fontFamily: 'Manrope', fontWeight: 500, fontSize: '30px', color: INK_SOFT, marginTop: '16px' }}>{[kind, city].filter(Boolean).join(' · ')}</div>
+      <div style={{ display: 'flex', flex: 1 }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Logo compact />
+        <div style={{ display: 'flex', fontFamily: 'Manrope', fontWeight: 600, fontSize: '26px', color: INK_SOFT }}>yogafoundersnetwork.com</div>
+      </div>
+    </div>
+  );
+}
+
 function StoryQuote({ quote }: { quote: string }) {
   return (
     <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', background: CREAM, padding: '76px 78px' }}>
@@ -427,6 +453,20 @@ export async function GET(req: NextRequest) {
   const slide = Number(q.get('slide') ?? 0);
   const fonts = await loadCardFonts();
   const opts = { width: W, height: H, fonts, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } } as const;
+
+  if (type === 'member') {
+    const supabase = createAdminClient();
+    const { data } = await supabase
+      .from('listings').select('name, type, city, images').eq('slug', q.get('slug') ?? '').eq('status', 'approved').maybeSingle();
+    if (!data) return new Response('Not found', { status: 404 });
+    // Satori cannot read WebP, and that is what a compressed phone photo is.
+    // Next's own image route hands back a JPEG at a sensible size.
+    const photo = data.images?.[0];
+    const jpeg = photo ? `${req.nextUrl.origin}/_next/image?url=${encodeURIComponent(photo)}&w=1080&q=75` : null;
+    const img = (await proxyPhoto(jpeg)) ?? (await proxyPhoto(photo ?? null));
+    const kind = `Yoga ${data.type}`;
+    return new ImageResponse(<MemberCard img={img} name={data.name} kind={kind} city={data.city ?? ''} />, opts);
+  }
 
   if (type === 'showcase') {
     const name = q.get('name') || 'Featured Listing';

@@ -13,7 +13,6 @@ const full = {
   languages: ['English'], yoga_alliance_id: 'RYS 200', images: [photo], price_range: '$$',
   social_instagram: '@mina', social_facebook: 'facebook.com/mina', social_youtube: 'mina',
   social_tiktok: '@mina', notes: 'Please call me first.',
-  founder_story: { origin: 'A bad back.' }, story_opt_out: true,
 };
 
 test('the sample fills in every field the form has', () => {

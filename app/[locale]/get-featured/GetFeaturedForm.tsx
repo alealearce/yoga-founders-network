@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { FOUNDER_QUESTIONS } from "@/lib/config/site";
 import { compressImage } from "@/lib/utils/compressImage";
+import { FIRST_ANSWER_KEY } from "@/lib/utils/submitStorage";
 
 const MAX_IMAGES = 6;
 const STORY_ANSWER_MAX = 600;
@@ -26,6 +27,14 @@ export default function GetFeaturedForm({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // The first answer, typed on the "you're live" screen of the listing form.
+  useEffect(() => {
+    try {
+      const origin = sessionStorage.getItem(FIRST_ANSWER_KEY);
+      if (origin) setAnswers(a => (a.origin ? a : { ...a, origin }));
+    } catch {}
+  }, []);
 
   const totalImages = existingImages.length + newImages.length;
   const answeredCount = FOUNDER_QUESTIONS.filter(
@@ -93,6 +102,7 @@ export default function GetFeaturedForm({
         setMessage(data.error ?? "Something went wrong. Please try again.");
         return;
       }
+      try { sessionStorage.removeItem(FIRST_ANSWER_KEY); } catch {}
       setStatus("success");
     } catch {
       setStatus("error");

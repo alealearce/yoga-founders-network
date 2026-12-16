@@ -85,7 +85,7 @@ export default function CountrySelect({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-surface-low font-sans text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-[2px] border border-outline-variant bg-surface-card font-sans text-base text-on-surface outline-none focus:ring-2 focus:ring-primary/20 transition-all"
       >
         <span className={selected ? "text-on-surface" : "text-on-surface-variant/50"}>
           {selected ? `${selected.flag}  ${selected.name}` : placeholder}
