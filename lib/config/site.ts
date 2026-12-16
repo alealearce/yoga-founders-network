@@ -87,39 +87,21 @@ export const CHATBOT = {
 // ── Homepage Copy ────────────────────────────────────────────────────────────
 export const COPY = {
   hero: {
-    // headlineAccent renders as the italic violet line after the headline.
-    headline:       "A network of the world's yoga spaces",
-    headlineAccent: "and people.",
-    subheadline: "Studios, teachers, schools, and retreats, in one place.",
-    cta:         "Find your practice",
-    ctaSecondary:"List your space",
+    headline:    "Find your teacher.",
+    subheadline: "Yoga teachers around the world: who they are, what they teach, and how to reach them.",
   },
-  searchPlaceholder: "Vinyasa in Lisbon, teacher training in Bali…",
-  featuredSection: {
-    title:    "Featured in the network",
-    subtitle: "Studios, teachers, schools, and retreats to start with.",
-    cta:      "All studios",
-  },
+  searchPlaceholder: "A city, a style, or a name",
   communitySection: {
     title:    "The Journal",
     subtitle: "Insights, stories, and wisdom from the global yoga community. Every founder who joins gets their story told.",
     cta:      "Read the Journal",
   },
   submitCta: {
-    title:       "Your space belongs",
-    titleAccent: "in the network.",
-    subtitle: "Listing is free. Most pages go live right away. A few wait for a quick review.",
-    cta:      "List your space — free",
-    // Business framework (2026-09-09). The listing stays free; these are the
-    // belief, the if-this-then-that, the proof, and the promises around it.
-    belief:   "Yoga grows its impact in society one open door at a time.",
-    steps: [
-      { action: "List your space",   result: "your page goes live, usually right away." },
-      { action: "Tell your story",   result: "a Member Spotlight in the Journal and a carousel on our channels." },
-    ],
-    guarantee: "Guarantee: live within two days, or you hear from us with the reason.",
-    bonus:     "Bonus: every founder who joins gets their story told, in the Journal and on our channels, free.",
-    capacity:  "Ten new spotlights a month.",
+    title:       "Do you teach yoga?",
+    titleAccent: "Come and be found.",
+    subtitle:    "Your photo, your styles, where you teach, and a way for students to reach you. It is free.",
+    cta:         "Join as a teacher",
+    ctaOther:    "I run a studio, school or retreat",
     partnerLine: "Run a yoga alliance, a teacher training, a festival, or a studio group?",
     partnerCta:  "Let's collaborate: a spotlight series for your community.",
   },

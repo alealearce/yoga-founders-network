@@ -5,9 +5,10 @@ import { COPY, SITE } from "@/lib/config/site";
 import type { Listing, BlogPost } from "@/lib/supabase/types";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
-import ListingCard from "@/components/directory/ListingCard";
+import TeacherCard from "@/components/teachers/TeacherCard";
+import { FEATURED_TEACHERS, LEAD_STORY, STORIES, teacherPhoto } from "@/lib/config/teachers";
+import { getListingUrl } from "@/lib/utils/listingUrl";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
-import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 export const metadata: Metadata = {
   // Says what the site is (search results and AI answers read the title);
@@ -21,29 +22,34 @@ export const metadata: Metadata = {
   },
 };
 
-// Canonical category hubs — links the homepage (our highest-authority page)
-// directly to each hub's canonical URL, distributing link equity across all six.
-// `type` matches listings.type so each row can show its live count.
+// Canonical category hubs: the homepage links straight to each one. Teachers
+// have their own section above. `type` matches listings.type for the live count.
 const CATEGORIES = [
-  { name: "Yoga Studios",       type: "studio",   href: "/yogastudio",    desc: "Find studios near you — every style, every level." },
-  { name: "Yoga Teachers",      type: "teacher",  href: "/yogateacher",   desc: "Local instructors and world-renowned guides." },
-  { name: "Teacher Training",   type: "school",   href: "/yogaschool",    desc: "Yoga Alliance-accredited schools & certifications." },
-  { name: "Yoga Retreats",      type: "retreat",  href: "/retreatcenter", desc: "Weekend escapes and immersive journeys." },
-  { name: "Yoga Products",      type: "product",  href: "/yogaproducts",  desc: "Mats, props, apparel, books, and courses." },
-  { name: "Workshops & Events", type: "workshop", href: "/yogaworkshops", desc: "Intensives, immersions, and special events." },
+  { name: "Studios",          type: "studio",   href: "/yogastudio",    desc: "Places to practise" },
+  { name: "Teacher training", type: "school",   href: "/yogaschool",    desc: "Schools that train teachers" },
+  { name: "Retreats",         type: "retreat",  href: "/retreatcenter", desc: "A weekend, a week, a month" },
+  { name: "Products",         type: "product",  href: "/yogaproducts",  desc: "Mats, props, books" },
+  { name: "Workshops",        type: "workshop", href: "/yogaworkshops", desc: "One subject, in depth" },
 ];
+
+type TeacherRow = Pick<Listing, "slug" | "name" | "city" | "country" | "images" | "yoga_styles" | "is_verified">;
+
+const MORE = "font-sans text-base text-accent-text underline underline-offset-4";
 
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [listingsRes, postsRes, registerRes] = await Promise.all([
+  const [teachersRes, storiesRes, postsRes, registerRes] = await Promise.all([
     supabase
       .from("listings")
-      .select<string, Listing>(PUBLIC_LISTING_COLUMNS)
+      .select<string, TeacherRow>("slug, name, city, country, images, yoga_styles, is_verified")
       .eq("status", "approved")
-      .eq("is_featured", true)
-      .order("rating_avg", { ascending: false })
-      .limit(6),
+      .in("slug", FEATURED_TEACHERS.map(t => t.slug)),
+    supabase
+      .from("blog_posts")
+      .select<string, Pick<BlogPost, "slug">>("slug")
+      .eq("is_published", true)
+      .in("slug", [LEAD_STORY.slug, ...STORIES.map(s => s.slug)]),
     supabase
       .from("blog_posts")
       .select("*")
@@ -56,7 +62,28 @@ export default async function HomePage() {
       .eq("status", "approved"),
   ]);
 
-  const listings: Listing[] = listingsRes.data ?? [];
+  // The hand-picked teachers, in order, as long as each is still listed with a photo.
+  const rows = new Map((teachersRes.data ?? []).map(r => [r.slug, r]));
+  const picked = FEATURED_TEACHERS.flatMap(t => {
+    const row = rows.get(t.slug);
+    const photo = teacherPhoto(row?.images);
+    return row && photo ? [{ ...row, name: t.name ?? row.name, photo, focus: t.focus }] : [];
+  });
+  const [lead, ...others] = picked;
+  const published = new Set((storiesRes.data ?? []).map(p => p.slug));
+  const leadIsStory = lead?.slug === LEAD_STORY.listing;
+  const hero = lead
+    ? {
+        name:  lead.name,
+        place: leadIsStory ? LEAD_STORY.place : [lead.city, lead.country].filter(Boolean).join(", "),
+        href:  getListingUrl("teacher", lead.slug),
+        photo: lead.photo,
+        focus: lead.focus,
+        quote: leadIsStory && published.has(LEAD_STORY.slug) ? LEAD_STORY.homeQuote : null,
+      }
+    : null;
+  const stories = STORIES.filter(s => published.has(s.slug));
+
   const posts: BlogPost[]   = postsRes.data ?? [];
   const register = (registerRes.data ?? []) as { country: string | null; type: string }[];
 
@@ -73,132 +100,69 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSection listingCount={register.length} countryCount={countries.length} />
+      <HeroSection listingCount={register.length} countryCount={countries.length} teacher={hero} />
 
-      {/* ── The register: category index ── */}
-      <section className="py-20 lg:py-24 bg-bg">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <p className="font-sans text-xs font-bold tracking-[0.18em] text-on-surface-variant uppercase mb-2">
-              The Directory
-            </p>
-            <h2 className="font-serif text-display-sm text-on-surface">
-              Browse the network
-            </h2>
-          </div>
-
-          <div className="border-t border-outline-variant">
-            {CATEGORIES.map(cat => {
-              const count = typeCounts.get(cat.type) ?? 0;
-              return (
-                <Link
-                  key={cat.href}
-                  href={cat.href}
-                  className="group grid grid-cols-[1fr_auto] md:grid-cols-[minmax(200px,1.1fr)_2fr_auto_auto] gap-x-6 items-baseline px-2 py-6 lg:py-7 border-b border-outline-variant hover:bg-surface-card transition-colors duration-300"
-                >
-                  <span className="font-serif text-[clamp(1.625rem,3.4vw,2.375rem)] tracking-[-0.01em] text-on-surface group-hover:text-accent-text transition-colors duration-300">
-                    {cat.name}
-                  </span>
-                  <span className="hidden md:block font-sans text-sm text-on-surface-variant">
-                    {cat.desc}
-                  </span>
-                  <span className="hidden md:block font-sans text-sm text-on-surface-variant text-right min-w-[4.5rem] tabular-nums">
-                    <b className="font-extrabold text-base text-on-surface">{count}</b> listed
-                  </span>
-                  <span className="text-accent-text text-xl group-hover:translate-x-1.5 transition-transform duration-300">
-                    →
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Featured Listings ── */}
-      <section className="py-20 lg:py-24 bg-bg border-t border-outline-variant">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          {/* Section header */}
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-            <div>
-              <p className="font-sans text-xs font-bold tracking-[0.18em] text-on-surface-variant uppercase mb-2">
-                Community Picks
-              </p>
-              <h2 className="font-serif text-display-sm text-on-surface">
-                {COPY.featuredSection.title}
-              </h2>
-              <p className="font-sans text-base text-on-surface-variant mt-2 max-w-xl">
-                {COPY.featuredSection.subtitle}
-              </p>
+      {/* ── The teachers ── */}
+      {others.length > 0 && (
+        <section className="py-14 lg:py-20 bg-bg">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-8">
+              <h2 className="font-serif text-display-sm text-on-surface">The teachers</h2>
+              <Link href="/yogateacher" className={MORE}>See all {typeCounts.get("teacher") ?? ""} teachers</Link>
             </div>
-            <Link
-              href="/yogastudio"
-              className="flex-shrink-0 font-sans text-sm font-bold text-accent-text hover:underline underline-offset-4"
-            >
-              {COPY.featuredSection.cta} →
-            </Link>
-          </div>
-
-          {listings.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {listings.map(listing => (
-                <ListingCard
-                  key={listing.id}
-                  id={listing.id}
-                  slug={listing.slug}
-                  name={listing.name}
-                  type={listing.type}
-                  tagline={listing.tagline ?? undefined}
-                  city={listing.city ?? undefined}
-                  country={listing.country ?? undefined}
-                  logo_url={listing.logo_url}
-                  images={listing.images}
-                  yoga_styles={listing.yoga_styles}
-                  rating_avg={listing.rating_avg}
-                  rating_count={listing.rating_count}
-                  is_verified={listing.is_verified}
-                  is_featured={listing.is_featured}
-                  price_range={listing.price_range}
-                />
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-9">
+              {others.map(t => (
+                <TeacherCard key={t.slug} slug={t.slug} name={t.name} city={t.city} country={t.country} images={t.images} yoga_styles={t.yoga_styles} />
               ))}
             </div>
-          ) : (
-            <EmptyState
-              icon={<YogaSilhouette pose="lotus" size={64} color="#8C7B60" />}
-              title="Our community is growing"
-              description="Be among the first to list your studio, school, or practice in our global directory."
-              cta={{ label: "List Your Space", href: "/submit" }}
-            />
-          )}
+          </div>
+        </section>
+      )}
 
-          {/* ── Member Spotlight banner ── */}
-          <div className="mt-12 border border-outline-variant rounded-[2px] px-6 py-8 sm:px-10 sm:py-9 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-10">
-            <div className="flex-1">
-              <p className="font-sans text-xs font-bold tracking-[0.18em] text-accent-text uppercase mb-2">
-                Member Spotlight
-              </p>
-              <h3 className="font-serif text-2xl sm:text-3xl text-on-surface leading-snug mb-3">
-                Join the network — we&apos;ll tell your story.
-              </h3>
-              <p className="font-sans text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-2xl">
-                List your studio, school, or practice and answer five short questions.
-                We publish your welcome feature in The Journal and spotlight you across
-                our channels — in your own words.
-              </p>
+      {/* ── Their stories ── */}
+      {stories.length > 0 && (
+        <section className="py-14 lg:py-20 bg-bg border-t border-outline-variant">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-8">
+              <h2 className="font-serif text-display-sm text-on-surface">How they came to yoga</h2>
+              <Link href="/community" className={MORE}>Read their stories</Link>
             </div>
-            <Link
-              href="/submit"
-              className="flex-shrink-0 self-start sm:self-center border border-primary text-primary px-6 py-3 rounded-[2px] font-sans text-sm font-bold hover:bg-primary hover:text-white transition-colors duration-300"
-            >
-              List Your Space →
-            </Link>
+            <div className="grid md:grid-cols-3 gap-10 lg:gap-12">
+              {stories.map(s => (
+                <Link key={s.slug} href={`/community/${s.slug}`} className="group block">
+                  <blockquote className="font-serif text-[1.625rem] leading-[1.22] text-on-surface group-hover:text-accent-text transition-colors duration-300">“{s.quote}”</blockquote>
+                  <p className="font-sans text-[15px] font-bold text-on-surface mt-5">{s.name}</p>
+                  <p className="font-sans text-[15px] text-on-surface-variant">{s.place}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Everything else ── */}
+      <section className="py-14 lg:py-20 bg-bg border-t border-outline-variant">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <h2 className="font-serif text-display-sm text-on-surface mb-7">Also in the network</h2>
+          <div className="border-t border-outline-variant">
+            {CATEGORIES.map(cat => (
+              <Link
+                key={cat.href}
+                href={cat.href}
+                className="group grid grid-cols-[1fr_auto] md:grid-cols-[1fr_1.4fr_3rem] gap-x-6 items-baseline py-4 lg:py-5 border-b border-outline-variant"
+              >
+                <span className="font-serif text-[clamp(1.625rem,2.6vw,2rem)] leading-tight text-on-surface group-hover:text-accent-text transition-colors duration-300">{cat.name}</span>
+                <span className="hidden md:block font-sans text-base text-on-surface-variant">{cat.desc}</span>
+                <span className="font-sans text-base font-bold text-on-surface text-right tabular-nums">{typeCounts.get(cat.type) ?? 0}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ── Explore by Country ── */}
       {countries.length > 0 && (
-        <section className="py-20 lg:py-24 bg-bg border-t border-outline-variant">
+        <section className="py-14 lg:py-20 bg-bg border-t border-outline-variant">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
               <p className="font-sans text-xs font-bold tracking-[0.18em] text-on-surface-variant uppercase mb-2">
@@ -231,7 +195,7 @@ export default async function HomePage() {
       )}
 
       {/* ── The Journal ── */}
-      <section className="py-20 lg:py-24 bg-bg border-t border-outline-variant">
+      <section className="py-14 lg:py-20 bg-bg border-t border-outline-variant">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
             <div>
@@ -270,64 +234,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Submit CTA Panel ── */}
-      <section className="py-24 lg:py-28 bg-primary">
+      {/* ── Join ── */}
+      <section className="py-20 lg:py-24 bg-primary">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <p className="font-sans text-xs font-bold tracking-[0.18em] text-primary-on/60 uppercase">
-            Join the Network
-          </p>
-          <h2 className="font-serif text-[clamp(2.25rem,5.5vw,3.875rem)] leading-[1.08] tracking-[-0.01em] text-primary-on mt-4 max-w-2xl [text-wrap:balance]">
-            {COPY.submitCta.title}{" "}
-            <em className="text-accent-dark">{COPY.submitCta.titleAccent}</em>
+          <h2 className="font-serif text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.08] tracking-[-0.01em] text-primary-on">
+            {COPY.submitCta.title}<br />{COPY.submitCta.titleAccent}
           </h2>
-          <p className="font-sans text-base lg:text-lg text-primary-on/70 max-w-xl mt-5">
-            {COPY.submitCta.subtitle}
-          </p>
-          <p className="font-serif text-xl lg:text-2xl text-accent-dark mt-6 max-w-xl">
-            {COPY.submitCta.belief}
-          </p>
-
-          {/* If this, then that */}
-          <ol className="mt-8 max-w-xl space-y-3 border-t border-primary-on/15 pt-6">
-            {COPY.submitCta.steps.map((s, i) => (
-              <li key={s.action} className="flex gap-4 font-sans text-sm lg:text-base text-primary-on/85">
-                <span className="font-serif text-accent-dark tabular-nums w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                <span><span className="font-bold text-primary-on">{s.action}:</span> {s.result}</span>
-              </li>
-            ))}
-          </ol>
-
-          {/* Proof strip */}
-          <div className="mt-8 flex flex-wrap border-y border-primary-on/15 font-sans text-[11px] font-bold tracking-[0.18em] uppercase text-primary-on/60 max-w-xl">
-            {[`${register.length} listings`, `${countries.length} countries`, "Free to list"].map((label, i, arr) => (
-              <span key={label} className={`py-2.5 pr-5 ${i < arr.length - 1 ? "mr-5 border-r border-primary-on/15" : ""}`}>
-                {label}
-              </span>
-            ))}
+          <p className="font-sans text-lg text-primary-on/75 leading-relaxed max-w-lg mt-5">{COPY.submitCta.subtitle}</p>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-5 mt-8">
+            <Link href="/submit?type=teacher" className="inline-flex px-7 py-3.5 rounded-[2px] font-sans text-sm font-bold bg-primary-on text-primary hover:bg-surface-low transition-colors duration-300">
+              {COPY.submitCta.cta}
+            </Link>
+            <Link href="/submit" className="font-sans text-[15px] text-primary-on underline underline-offset-4">{COPY.submitCta.ctaOther}</Link>
           </div>
-
-          <ul className="mt-6 max-w-xl space-y-2 font-sans text-sm text-primary-on/80">
-            {[COPY.submitCta.guarantee, COPY.submitCta.bonus, COPY.submitCta.capacity].map((line) => (
-              <li key={line} className="flex gap-3">
-                <span aria-hidden className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-accent-dark" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            href="/submit"
-            className="mt-9 inline-flex items-center px-7 py-3.5 rounded-[2px] font-sans text-sm font-bold bg-primary-on text-primary hover:bg-accent hover:text-primary-on transition-colors duration-300"
-          >
-            {COPY.submitCta.cta}
-          </Link>
-
-          <p className="font-sans text-sm text-primary-on/60 max-w-xl mt-8">
+          <p className="font-sans text-sm text-primary-on/70 max-w-xl mt-10">
             {COPY.submitCta.partnerLine}{" "}
-            <a
-              href={`mailto:${SITE.email}?subject=Spotlight%20series%20for%20our%20community`}
-              className="text-primary-on underline underline-offset-4 hover:text-accent-dark"
-            >
+            <a href={`mailto:${SITE.email}?subject=Spotlight%20series%20for%20our%20community`} className="text-primary-on underline underline-offset-4">
               {COPY.submitCta.partnerCta}
             </a>
           </p>

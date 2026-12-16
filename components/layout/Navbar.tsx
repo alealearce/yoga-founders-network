@@ -1,26 +1,34 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, ChevronDown, User, LayoutDashboard } from "lucide-react";
+import { Menu, X, User, LayoutDashboard } from "lucide-react";
 import { SITE } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
 import { createClient } from "@/lib/supabase/client";
 
+// Teachers first. Products, workshops and resources are in the phone menu and the footer.
+const NAV_ITEMS = [
+  { label: "Teachers", href: "/yogateacher" },
+  { label: "Studios",  href: "/yogastudio" },
+  { label: "Schools",  href: "/yogaschool" },
+  { label: "Retreats", href: "/retreatcenter" },
+  { label: "Journal",  href: "/community" },
+  { label: "About",    href: "/about" },
+];
+
 const SERVICES_ITEMS = [
-  { label: "Teacher Training & Schools", href: "/yogaschool",    icon: "Sc", desc: "Certifications & teacher training programs" },
-  { label: "Retreat Centers",            href: "/retreatcenter", icon: "R",  desc: "Yoga retreats around the world" },
-  { label: "Products",                   href: "/yogaproducts",  icon: "P",  desc: "Mats, props, apparel & more" },
-  { label: "Workshops & Events",         href: "/yogaworkshops", icon: "W",  desc: "Intensives, workshops & special events" },
+  { label: "Teacher Training & Schools", href: "/yogaschool" },
+  { label: "Retreat Centers",            href: "/retreatcenter" },
+  { label: "Products",                   href: "/yogaproducts" },
+  { label: "Workshops & Events",         href: "/yogaworkshops" },
 ];
 
 export default function Navbar() {
   const [scrolled,      setScrolled]      = useState(false);
   const [mobileOpen,    setMobileOpen]    = useState(false);
-  const [servicesOpen,  setServicesOpen]  = useState(false);
   const [isAuthed,      setIsAuthed]      = useState(false);
-  const servicesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -35,17 +43,6 @@ export default function Navbar() {
       setIsAuthed(!!session?.user);
     });
     return () => sub.subscription.unsubscribe();
-  }, []);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (servicesRef.current && !servicesRef.current.contains(e.target as Node)) {
-        setServicesOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
   }, []);
 
   return (
@@ -76,82 +73,15 @@ export default function Navbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-8">
-              <Link
-                href="/yogastudio"
-                className="font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
-              >
-                Studios
-              </Link>
-              <Link
-                href="/yogateacher"
-                className="font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
-              >
-                Teachers
-              </Link>
-
-              {/* Services Dropdown */}
-              <div ref={servicesRef} className="relative">
-                <button
-                  onClick={() => setServicesOpen(v => !v)}
-                  className="flex items-center gap-1 font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
+              {NAV_ITEMS.map(item => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="font-sans text-sm font-medium text-on-surface-variant first:font-bold first:text-on-surface hover:text-on-surface transition-colors duration-300"
                 >
-                  Services
-                  <ChevronDown
-                    size={14}
-                    className={cn("transition-transform duration-300", servicesOpen && "rotate-180")}
-                  />
-                </button>
-
-                {/* Dropdown Panel */}
-                <div
-                  className={cn(
-                    "absolute top-full left-1/2 -translate-x-1/2 mt-3 w-72",
-                    "bg-surface-card rounded-2xl shadow-card overflow-hidden",
-                    "border border-outline-variant/20",
-                    "transition-all duration-300 origin-top",
-                    servicesOpen ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
-                  )}
-                >
-                  <div className="p-2">
-                    {SERVICES_ITEMS.map(item => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setServicesOpen(false)}
-                        className="flex items-start gap-3 px-4 py-3 rounded-xl hover:bg-surface-low transition-colors duration-200 group"
-                      >
-                        <div>
-                          <p className="font-sans text-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
-                            {item.label}
-                          </p>
-                          <p className="font-sans text-xs text-on-surface-variant mt-0.5">
-                            {item.desc}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <Link
-                href="/community"
-                className="font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
-              >
-                Community
-              </Link>
-              <Link
-                href="/resources"
-                className="font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
-              >
-                Resources
-              </Link>
-              <Link
-                href="/about"
-                className="font-sans text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-300"
-              >
-                About
-              </Link>
+                  {item.label}
+                </Link>
+              ))}
             </nav>
 
             {/* Desktop Actions */}
@@ -174,21 +104,29 @@ export default function Navbar() {
                 </Link>
               )}
               <Link
-                href="/submit"
+                href="/submit?type=teacher"
                 className="px-5 py-2 rounded-[2px] font-sans text-sm font-bold bg-primary text-primary-on transition-colors duration-300 hover:bg-accent"
               >
-                List Your Business — It&apos;s Free!
+                Join as a teacher
               </Link>
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Phone: the one action, then the menu */}
+            <div className="lg:hidden flex items-center gap-2">
+            <Link
+              href="/submit?type=teacher"
+              className="px-4 py-2.5 rounded-[2px] font-sans text-sm font-bold bg-primary text-primary-on"
+            >
+              Join as a teacher
+            </Link>
             <button
               onClick={() => setMobileOpen(v => !v)}
-              className="lg:hidden p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-low transition-colors"
+              className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-low transition-colors"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
+            </div>
           </div>
         </div>
       </header>
@@ -219,8 +157,8 @@ export default function Navbar() {
         >
           <div className="flex flex-col h-full pt-20 pb-8 px-6 overflow-y-auto">
             <nav className="flex flex-col gap-1">
-              <MobileNavLink href="/yogastudio" onClick={() => setMobileOpen(false)}>Studios</MobileNavLink>
               <MobileNavLink href="/yogateacher" onClick={() => setMobileOpen(false)}>Teachers</MobileNavLink>
+              <MobileNavLink href="/yogastudio" onClick={() => setMobileOpen(false)}>Studios</MobileNavLink>
 
               {/* Services Group */}
               <div className="pt-2 pb-1">
@@ -239,7 +177,7 @@ export default function Navbar() {
                 ))}
               </div>
 
-              <MobileNavLink href="/community" onClick={() => setMobileOpen(false)}>Community</MobileNavLink>
+              <MobileNavLink href="/community" onClick={() => setMobileOpen(false)}>Journal</MobileNavLink>
               <MobileNavLink href="/resources" onClick={() => setMobileOpen(false)}>Resources</MobileNavLink>
               <MobileNavLink href="/about" onClick={() => setMobileOpen(false)}>About</MobileNavLink>
             </nav>
@@ -253,11 +191,11 @@ export default function Navbar() {
                 {isAuthed ? "Dashboard" : "Sign In"}
               </Link>
               <Link
-                href="/submit"
+                href="/submit?type=teacher"
                 onClick={() => setMobileOpen(false)}
                 className="text-center py-3 rounded-[2px] font-sans text-sm font-bold bg-primary text-primary-on transition-colors hover:bg-accent"
               >
-                List Your Space
+                Join as a teacher
               </Link>
             </div>
           </div>

@@ -9,6 +9,8 @@ import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
 import { getListingUrl } from "@/lib/utils/listingUrl";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
 import CoverImage from "@/components/ui/CoverImage";
+import TeacherProfile, { type OtherTeacher } from "@/components/teachers/TeacherProfile";
+import { FEATURED_TEACHERS, LEAD_STORY, teacherPhoto } from "@/lib/config/teachers";
 import ReviewForm from "@/components/reviews/ReviewForm";
 import ListingJsonLd from "@/components/directory/ListingJsonLd";
 import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
@@ -81,16 +83,50 @@ export default async function ListingPage({ params }: Props) {
   const reviews = allReviews.filter(r => r.listing_id === listing.id);
 
   // Member Spotlight — only when a Journal post exists for this listing AND is published.
-  let spotlightPost: { slug: string; title: string } | null = null;
+  let spotlightPost: { slug: string; title: string; pull_quote: string | null } | null = null;
   if (listing.story_post_id) {
     const { data: sp } = await supabase
       .from("blog_posts")
-      .select("slug, title, is_published")
+      .select("slug, title, is_published, pull_quote")
       .eq("id", listing.story_post_id)
       .single();
-    if (sp?.is_published) spotlightPost = { slug: sp.slug, title: sp.title };
+    if (sp?.is_published) spotlightPost = { slug: sp.slug, title: sp.title, pull_quote: sp.pull_quote };
   }
   const firstName = listing.name.split(" ")[0];
+
+  if (listing.type === "teacher") {
+    const { data } = await supabase
+      .from("listings")
+      .select<string, OtherTeacher>("slug, name, city, country, images, yoga_styles, is_verified")
+      .eq("status", "approved")
+      .eq("type", "teacher")
+      .neq("slug", listing.slug)
+      .limit(500);
+    const withPhoto = (data ?? []).filter(t => teacherPhoto(t.images));
+    const sameCity = withPhoto.filter(t => t.city === listing.city);
+    const rank = new Map(FEATURED_TEACHERS.map((t, i) => [t.slug, i]));
+    const byPick = (a: OtherTeacher, b: OtherTeacher) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99);
+    const othersInCity = sameCity.length >= 2;
+
+    return (
+      <>
+        <ListingJsonLd listing={listing} reviews={reviews} />
+        <TeacherProfile
+          listing={listing}
+          quote={spotlightPost ? (spotlightPost.slug === LEAD_STORY.slug ? LEAD_STORY.quote : spotlightPost.pull_quote) : null}
+          storySlug={spotlightPost?.slug ?? null}
+          reviews={reviews.length > 0 && (
+            <div className="mt-12 max-w-2xl">
+              <h2 className="font-serif text-2xl text-on-surface mb-5">Reviews</h2>
+              <div className="space-y-4">{reviews.map(r => <ReviewCard key={r.id} review={r} />)}</div>
+            </div>
+          )}
+          others={(othersInCity ? sameCity : withPhoto).sort(byPick).slice(0, 4)}
+          othersInCity={othersInCity}
+        />
+      </>
+    );
+  }
 
   const location   = [listing.city, listing.country].filter(Boolean).join(", ");
   const coverImage = listing.images?.[0] ?? listing.logo_url ?? null;

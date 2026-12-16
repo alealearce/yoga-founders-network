@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MapPin, BadgeCheck } from "lucide-react";
 import CoverImage from "@/components/ui/CoverImage";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
+import TeacherCard from "@/components/teachers/TeacherCard";
 import { getListingUrl } from "@/lib/utils/listingUrl";
 
 const POSES = ["seated", "tree", "warrior", "lotus", "child", "mountain"] as const;
@@ -101,6 +102,16 @@ export default function ListingCard({
         </div>
 
       </Link>
+    );
+  }
+
+  if (type === "teacher") {
+    return (
+      <TeacherCard
+        slug={slug} name={name} city={city} country={country} images={images}
+        yoga_styles={yoga_styles} is_verified={is_verified}
+        distance={typeof distance_km === "number" ? formatDistance(distance_km) : null}
+      />
     );
   }
 
