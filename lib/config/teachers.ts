@@ -24,7 +24,6 @@ export const LEAD_STORY = {
   listing: "susan-horning-unity-yoga-vancouver",
   slug: "welcome-susan-horning-unity-yoga-vancouver",
   quote: "When my father was diagnosed with a brain tumour, my mat was the place that held me up as I grieved, grew, and changed.",
-  homeQuote: "I left my corporate job to open a yoga centre after watching the tragic passing of my father.",
   name: "Susan Horning",
   place: "Unity Yoga Teahouse, Vancouver",
 };

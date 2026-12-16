@@ -1,42 +1,31 @@
-import Link from "next/link";
+import Image from "next/image";
 import { Search } from "lucide-react";
-import TeacherPhoto from "@/components/teachers/TeacherPhoto";
 import { COPY } from "@/lib/config/site";
-
-export interface HeroTeacher {
-  name: string;
-  place: string;
-  href: string;
-  photo: string;
-  focus: string;
-  quote: string | null;
-}
 
 interface HeroSectionProps {
   listingCount: number;
   countryCount: number;
-  teacher: HeroTeacher | null;
 }
 
-/** One real teacher, and the search. */
-export default function HeroSection({ listingCount, countryCount, teacher }: HeroSectionProps) {
+// Stock: Marea Wellness on Unsplash (free licence), unsplash.com/photos/IvtDTZQM8tQ.
+// She is not a listed teacher, so never put a name or a quote beside this photo.
+const HERO_PHOTO = "/images/hero-teacher-class.jpg";
+
+/** A teacher in front of the class, and the search. */
+export default function HeroSection({ listingCount, countryCount }: HeroSectionProps) {
   return (
     <section className="border-b border-outline-variant bg-bg">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-24 lg:pt-28 pb-14 lg:pb-20 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-end">
-        {teacher && (
-          <Link href={teacher.href} className="group block lg:order-2 min-w-0">
-            <div className="relative aspect-square lg:aspect-[4/5] overflow-hidden rounded-[2px] bg-surface-low">
-              <TeacherPhoto src={teacher.photo} alt={teacher.name} focus={teacher.focus} sizes="(max-width: 1024px) 100vw, 600px" priority />
-            </div>
-            {teacher.quote && (
-              <p className="font-serif text-[1.5rem] lg:text-[1.625rem] leading-[1.2] text-on-surface mt-5 [text-wrap:balance]">“{teacher.quote}”</p>
-            )}
-            <p className="font-sans text-[15px] text-on-surface mt-3">
-              <b>{teacher.name}</b>, {teacher.place}.{" "}
-              <span className="whitespace-nowrap text-accent-text underline underline-offset-4">Meet {teacher.name.split(" ")[0]}</span>
-            </p>
-          </Link>
-        )}
+        <div className="relative aspect-square lg:aspect-[4/5] lg:order-2 min-w-0 overflow-hidden rounded-[2px] bg-surface-low">
+          <Image
+            src={HERO_PHOTO}
+            alt="A yoga teacher, seen from behind with both arms raised, leads a class outdoors"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 600px"
+            className="object-cover object-[50%_55%]"
+          />
+        </div>
 
         <div className="min-w-0 lg:order-1">
           <h1 className="font-serif text-[clamp(3.25rem,8vw,6.5rem)] leading-[0.98] tracking-[-0.01em] text-on-surface [text-wrap:balance]">

@@ -6,8 +6,7 @@ import type { Listing, BlogPost } from "@/lib/supabase/types";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import TeacherCard from "@/components/teachers/TeacherCard";
-import { FEATURED_TEACHERS, LEAD_STORY, STORIES, teacherPhoto } from "@/lib/config/teachers";
-import { getListingUrl } from "@/lib/utils/listingUrl";
+import { FEATURED_TEACHERS, STORIES, teacherPhoto } from "@/lib/config/teachers";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
 
 export const metadata: Metadata = {
@@ -49,7 +48,7 @@ export default async function HomePage() {
       .from("blog_posts")
       .select<string, Pick<BlogPost, "slug">>("slug")
       .eq("is_published", true)
-      .in("slug", [LEAD_STORY.slug, ...STORIES.map(s => s.slug)]),
+      .in("slug", STORIES.map(s => s.slug)),
     supabase
       .from("blog_posts")
       .select("*")
@@ -69,19 +68,8 @@ export default async function HomePage() {
     const photo = teacherPhoto(row?.images);
     return row && photo ? [{ ...row, name: t.name ?? row.name, photo, focus: t.focus }] : [];
   });
-  const [lead, ...others] = picked;
+  const teachers = picked.slice(0, 6);
   const published = new Set((storiesRes.data ?? []).map(p => p.slug));
-  const leadIsStory = lead?.slug === LEAD_STORY.listing;
-  const hero = lead
-    ? {
-        name:  lead.name,
-        place: leadIsStory ? LEAD_STORY.place : [lead.city, lead.country].filter(Boolean).join(", "),
-        href:  getListingUrl("teacher", lead.slug),
-        photo: lead.photo,
-        focus: lead.focus,
-        quote: leadIsStory && published.has(LEAD_STORY.slug) ? LEAD_STORY.homeQuote : null,
-      }
-    : null;
   const stories = STORIES.filter(s => published.has(s.slug));
 
   const posts: BlogPost[]   = postsRes.data ?? [];
@@ -100,10 +88,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSection listingCount={register.length} countryCount={countries.length} teacher={hero} />
+      <HeroSection listingCount={register.length} countryCount={countries.length} />
 
       {/* ── The teachers ── */}
-      {others.length > 0 && (
+      {teachers.length > 0 && (
         <section className="py-14 lg:py-20 bg-bg">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-8">
@@ -111,7 +99,7 @@ export default async function HomePage() {
               <Link href="/yogateacher" className={MORE}>See all {typeCounts.get("teacher") ?? ""} teachers</Link>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-9">
-              {others.map(t => (
+              {teachers.map(t => (
                 <TeacherCard key={t.slug} slug={t.slug} name={t.name} city={t.city} country={t.country} images={t.images} yoga_styles={t.yoga_styles} />
               ))}
             </div>
