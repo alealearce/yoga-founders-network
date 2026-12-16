@@ -26,7 +26,7 @@ ${SITE.name} is a global directory connecting practitioners with verified yoga s
 
 ## About
 
-- [About ${SITE.name}](${BASE}/about): Mission, story, and how listings are verified.
+- [About ${SITE.name}](${BASE}/about): The yoga teachers behind the network, in their own words.
 - [The Journal](${BASE}/community): Editorial articles and community stories.
 - [Resources](${BASE}/resources): Guides and tools for yoga teachers and studio owners.
 
