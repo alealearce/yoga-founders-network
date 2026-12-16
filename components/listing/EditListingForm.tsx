@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
-import { YOGA_CATEGORIES } from "@/lib/config/categories";
+import { YOGA_CATEGORIES, SCHOOL_CERTIFICATIONS, PRODUCT_CATEGORIES, LISTING_LANGUAGES } from "@/lib/config/categories";
 import { compressImage } from "@/lib/utils/compressImage";
 import { LISTING_LIMITS } from "@/lib/utils/listing-limits";
 
@@ -13,6 +13,9 @@ export interface EditableValues {
   description: string;
   tagline: string;
   yoga_styles: string[];
+  experience_levels: string[];
+  languages: string[];
+  yoga_alliance_id: string;
   website: string;
   phone: string;
   address: string;
@@ -25,6 +28,7 @@ export interface EditableValues {
 
 type Props = {
   name: string;
+  type: string;
   initial: EditableValues;
 } & ({ token: string; slug?: undefined } | { slug: string; token?: undefined });
 
@@ -33,7 +37,7 @@ const INPUT =
 const LABEL = "block font-sans text-sm font-semibold text-on-surface mb-2";
 const CARD = "bg-surface-card rounded-2xl p-8 space-y-6";
 
-export default function EditListingForm({ name, initial, token, slug }: Props) {
+export default function EditListingForm({ name, type, initial, token, slug }: Props) {
   const [form, setForm] = useState<EditableValues>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -48,13 +52,15 @@ export default function EditListingForm({ name, initial, token, slug }: Props) {
     setSavedUrl(null);
   };
 
-  const toggleStyle = (label: string) =>
-    set(
-      "yoga_styles",
-      form.yoga_styles.includes(label)
-        ? form.yoga_styles.filter((s) => s !== label)
-        : [...form.yoga_styles, label]
-    );
+  const toggle = (key: "yoga_styles" | "experience_levels" | "languages", label: string) =>
+    set(key, form[key].includes(label) ? form[key].filter((s) => s !== label) : [...form[key], label]);
+
+  const choices: { key: "yoga_styles" | "experience_levels" | "languages"; title: string; options: readonly string[] }[] = [
+    { key: "yoga_styles", title: "Yoga Styles", options: YOGA_CATEGORIES.map((c) => c.label) },
+    ...(type === "school" ? [{ key: "experience_levels" as const, title: "Certification Hours", options: SCHOOL_CERTIFICATIONS }] : []),
+    ...(type === "product" ? [{ key: "experience_levels" as const, title: "Product Category", options: PRODUCT_CATEGORIES }] : []),
+    { key: "languages", title: "Languages", options: LISTING_LANGUAGES },
+  ];
 
   const handlePhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -160,32 +166,39 @@ export default function EditListingForm({ name, initial, token, slug }: Props) {
           </div>
         </div>
 
-        <div className="bg-surface-card rounded-2xl p-8">
-          <h2 className="font-serif text-xl text-on-surface mb-2">Yoga Styles</h2>
+        {choices.map(({ key, title, options }) => (
+        <div key={title} className="bg-surface-card rounded-2xl p-8">
+          <h2 className="font-serif text-xl text-on-surface mb-2">{title}</h2>
           <p className="font-sans text-sm text-on-surface-variant mb-6">Select all that apply.</p>
           <div className="flex flex-wrap gap-2">
-            {YOGA_CATEGORIES.map((cat) => (
+            {options.map((label) => (
               <button
-                key={cat.id}
+                key={label}
                 type="button"
-                onClick={() => toggleStyle(cat.label)}
+                onClick={() => toggle(key, label)}
                 className={`px-4 py-2 rounded-[2px] font-sans text-sm font-medium transition-all duration-300 ${
-                  form.yoga_styles.includes(cat.label)
+                  form[key].includes(label)
                     ? "bg-primary text-white"
                     : "bg-surface-low text-on-surface-variant hover:bg-secondary-container hover:text-primary"
                 }`}
               >
-                {cat.label}
+                {label}
               </button>
             ))}
           </div>
         </div>
+        ))}
 
         <div className={CARD}>
           <div>
             <label className={LABEL}>Website</label>
             <input type="url" value={form.website} placeholder="https://yourstudio.com"
               onChange={(e) => set("website", e.target.value)} className={INPUT} />
+          </div>
+          <div>
+            <label className={LABEL}>Yoga Alliance designation</label>
+            <input type="text" value={form.yoga_alliance_id} maxLength={60} placeholder="RYS 200, E-RYT 500"
+              onChange={(e) => set("yoga_alliance_id", e.target.value)} className={INPUT} />
           </div>
           <div className="grid sm:grid-cols-2 gap-5">
             <div>

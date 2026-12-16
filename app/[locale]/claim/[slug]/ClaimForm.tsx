@@ -68,7 +68,7 @@ export default function ClaimForm({ slug, existingYaId, userEmail }: Props) {
           className="w-full px-4 py-3 rounded-xl bg-surface-low font-sans text-sm text-on-surface placeholder:text-on-surface-variant/50 outline-none focus:ring-2 focus:ring-primary/20 transition-all"
         />
         <p className="font-sans text-xs text-on-surface-variant/60 mt-2">
-          If you provide a valid YA designation, we&apos;ll add a verified badge to the listing.
+          We&apos;ll show your designation on the page.
         </p>
       </div>
 

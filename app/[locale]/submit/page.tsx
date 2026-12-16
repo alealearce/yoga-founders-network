@@ -8,6 +8,7 @@ import YogaSilhouette from "@/components/ui/YogaSilhouette";
 import CountrySelect from "@/components/ui/CountrySelect";
 import { compressImage } from "@/lib/utils/compressImage";
 import { LISTING_LIMITS } from "@/lib/utils/listing-limits";
+import { EMPTY_SUBMISSION } from "@/lib/listing-submit";
 
 type FormState = "idle" | "loading" | "success" | "error";
 
@@ -20,33 +21,8 @@ const PRICE_RANGES = [
   { value: "$$$", label: "$$$ — premium" },
 ];
 
-const INITIAL = {
-  name:              "",
-  type:              "",
-  email:             "",
-  website:           "",
-  phone:             "",
-  address:           "",
-  city:              "",
-  country:           "",
-  description:       "",
-  yoga_styles:       [] as string[],
-  experience_levels: [] as string[],
-  languages:         [] as string[],
-  yoga_alliance_id:  "",
-  images:            [] as string[],
-  price_range:       "",
-  social_instagram:  "",
-  social_facebook:   "",
-  social_youtube:    "",
-  social_tiktok:     "",
-  notes:             "",
-  founder_story:     {} as Record<string, string>,
-  story_opt_out:     false,
-};
-
 export default function SubmitPage() {
-  const [form,    setForm]    = useState(INITIAL);
+  const [form,    setForm]    = useState(EMPTY_SUBMISSION);
   const [status,  setStatus]  = useState<FormState>("idle");
   const [message, setMessage] = useState("");
   // Set when the listing passed the automatic check and is already live.
@@ -126,7 +102,7 @@ export default function SubmitPage() {
             ? "Your listing is live on Yoga Founders Network. We have emailed you the link."
             : "Thank you. Your listing needs a quick look from our team before it goes live. We will email you as soon as it is up."
         );
-        setForm(INITIAL);
+        setForm(EMPTY_SUBMISSION);
       } else {
         setStatus("error");
         setMessage(data.error ?? "Something went wrong. Please try again.");
@@ -172,7 +148,7 @@ export default function SubmitPage() {
             Share your practice with the world
           </h1>
           <p className="font-sans text-lg text-on-surface-variant leading-relaxed">
-            List your studio, school, retreat, or practice in our global yoga directory — free to apply, reviewed by our team.
+            List your studio, school, retreat, or practice in our global yoga directory — free, and most pages go live right away.
           </p>
         </div>
       </section>
@@ -244,7 +220,8 @@ export default function SubmitPage() {
                     Website
                   </label>
                   <input
-                    type="url"
+                    type="text"
+                    inputMode="url"
                     value={form.website}
                     onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
                     placeholder="https://yourstudio.com"
@@ -293,7 +270,7 @@ export default function SubmitPage() {
                   className="w-full px-4 py-3 rounded-xl bg-surface-low font-sans text-sm text-on-surface placeholder:text-on-surface-variant/50 outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 <p className="font-sans text-xs text-on-surface-variant/60 mt-2">
-                  If you&apos;re registered with Yoga Alliance (RYS / RYT / E-RYT), include your designation — we&apos;ll add a verified badge to your listing.
+                  If you&apos;re registered with Yoga Alliance (RYS / RYT / E-RYT), add your designation and we&apos;ll show it on your page.
                 </p>
               </div>
             </div>

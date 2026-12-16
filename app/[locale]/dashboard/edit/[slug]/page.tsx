@@ -33,7 +33,7 @@ export default async function DashboardEditPage(props: {
   return (
     <div className="min-h-screen bg-bg px-6 py-24">
       <div className="max-w-2xl mx-auto">
-        <EditListingForm slug={listing.slug} name={listing.name} initial={toEditableValues(listing)} />
+        <EditListingForm slug={listing.slug} name={listing.name} type={listing.type} initial={toEditableValues(listing)} />
       </div>
     </div>
   );

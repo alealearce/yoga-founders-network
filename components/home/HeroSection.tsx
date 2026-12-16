@@ -53,7 +53,7 @@ export default function HeroSection({ listingCount, countryCount }: HeroSectionP
             {/* Trust line — real counts from the network */}
             <div className="mt-5 flex flex-wrap gap-x-7 gap-y-2 font-sans text-[13px] font-semibold text-on-surface-variant tabular-nums">
               <span>
-                <b className="font-extrabold text-on-surface">{listingCount}</b> verified listings
+                <b className="font-extrabold text-on-surface">{listingCount}</b> listings
               </span>
               <span>
                 <b className="font-extrabold text-on-surface">{countryCount}</b>{" "}
@@ -62,7 +62,6 @@ export default function HeroSection({ listingCount, countryCount }: HeroSectionP
               <span>
                 <b className="font-extrabold text-on-surface">6</b> categories
               </span>
-              <span>Every entry human-reviewed</span>
             </div>
           </div>
 

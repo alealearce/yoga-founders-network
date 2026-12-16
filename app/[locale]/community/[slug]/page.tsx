@@ -304,7 +304,7 @@ export default async function BlogPostPage({ params }: Props) {
                   Looking for {dir.label}?
                 </p>
                 <p className="font-sans text-sm text-on-surface-variant mb-4">
-                  Browse verified {dir.label.toLowerCase()} from around the world on {SITE.name}.
+                  Browse {dir.label.toLowerCase()} from around the world on {SITE.name}.
                 </p>
                 <Link
                   href={`/${dir.slug}`}

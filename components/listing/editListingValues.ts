@@ -7,6 +7,9 @@ export function toEditableValues(l: any): EditableValues {
     description: l.description ?? "",
     tagline: l.tagline ?? "",
     yoga_styles: l.yoga_styles ?? [],
+    experience_levels: l.experience_levels ?? [],
+    languages: l.languages ?? [],
+    yoga_alliance_id: l.yoga_alliance_id ?? "",
     website: l.website ?? "",
     phone: l.phone ?? "",
     address: l.address ?? "",
@@ -19,5 +22,5 @@ export function toEditableValues(l: any): EditableValues {
 }
 
 export const EDIT_COLUMNS =
-  "id, name, slug, type, status, owner_id, description, tagline, yoga_styles, website, phone, address, " +
+  "id, name, slug, type, status, owner_id, description, tagline, yoga_styles, experience_levels, languages, yoga_alliance_id, website, phone, address, " +
   "social_instagram, social_facebook, social_youtube, social_tiktok, images";

@@ -10,7 +10,7 @@ import CategoryJsonLd from "@/components/directory/CategoryJsonLd";
 
 export const metadata: Metadata = {
   title: "Yoga Studios Near You — Global Directory",
-  description: "Find yoga studios near your location, ranked by distance. Browse 700+ verified studios across the US, Canada, and worldwide — every style, every level. Hot yoga, Vinyasa, Hatha, Yin, Kundalini.",
+  description: "Find yoga studios near your location, ranked by distance. Browse studios across the US, Canada, and worldwide — every style, every level. Hot yoga, Vinyasa, Hatha, Yin, Kundalini.",
   alternates: { canonical: `${SITE.url}/yogastudio` },
   openGraph: {
     title: "Yoga Studios Near You",

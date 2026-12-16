@@ -299,7 +299,7 @@ export default async function HomePage() {
 
           {/* Proof strip */}
           <div className="mt-8 flex flex-wrap border-y border-primary-on/15 font-sans text-[11px] font-bold tracking-[0.18em] uppercase text-primary-on/60 max-w-xl">
-            {COPY.submitCta.proof.map((label, i, arr) => (
+            {[`${register.length} listings`, `${countries.length} countries`, "Free to list"].map((label, i, arr) => (
               <span key={label} className={`py-2.5 pr-5 ${i < arr.length - 1 ? "mr-5 border-r border-primary-on/15" : ""}`}>
                 {label}
               </span>

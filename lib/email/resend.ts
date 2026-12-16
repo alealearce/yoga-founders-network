@@ -74,7 +74,7 @@ function baseTemplate(title: string, bodyHtml: string): string {
 export function buildWelcomeEmail(name: string): { subject: string; html: string } {
   const subject = 'Welcome to Yoga Founders Network — your listing is under review';
   const body = `
-    <p style="margin:0 0 16px;">Dear ${name},</p>
+    <p style="margin:0 0 16px;">Dear ${escapeHtml(name)},</p>
     <p style="margin:0 0 16px;">Thank you for submitting your listing to <strong>Yoga Founders Network</strong>. We are delighted to welcome you to our growing community of yoga studios, teachers, schools, and retreat centers.</p>
     <p style="margin:0 0 16px;">Your listing is currently under review by our team. We aim to review all submissions within 1–2 business days. You will receive an email as soon as your listing is approved and live on the directory.</p>
     <p style="margin:0 0 16px;">In the meantime, if you have any questions or would like to make changes to your submission, please reply to this email or reach out to us at <a href="mailto:${ADMIN_EMAIL}" style="color:${SAGE};">${ADMIN_EMAIL}</a>.</p>
@@ -112,45 +112,58 @@ export async function sendFeaturedEmail(to: string, name: string, listingUrl: st
 
 // ── Approval Email ─────────────────────────────────────────────────────────
 
-export async function sendApprovalEmail(
-  to: string,
-  name: string,
+/** The member's private links. The token is the only key to them: send it to the listing's own email, nowhere else. */
+export function memberLinks(token: string) {
+  const t = encodeURIComponent(token);
+  return {
+    edit:  `${SITE.url}/edit-listing?token=${t}`,
+    story: `${SITE.url}/get-featured?token=${t}`,
+  };
+}
+
+export function buildApprovalEmail(
   listingName: string,
   listingUrl: string,
-  storyUrl?: string
-) {
-  const subject = storyUrl
-    ? `You're live — and so is your Spotlight, ${name}`
-    : `Your listing "${listingName}" is now live on Yoga Founders Network`;
+  opts: { token?: string | null; askForStory?: boolean } = {}
+): { subject: string; html: string } {
+  const name = escapeHtml(listingName);
+  const links = opts.token ? memberLinks(opts.token) : null;
 
-  const storySection = storyUrl
+  const editSection = links
     ? `
-    <p style="margin:0 0 16px;">There's more — your <strong>Member Spotlight</strong> is live in The Journal too. It's your welcome story, told in your own words, published for the whole network to read.</p>
-    <p style="margin:0 0 24px;text-align:center;">
-      <a href="${storyUrl}" style="display:inline-block;background-color:${SAGE};color:#ffffff;padding:14px 32px;border-radius:4px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;letter-spacing:0.5px;">Read Your Spotlight</a>
-    </p>
-    <p style="margin:0 0 16px;">We'd love for you to share it with your own community — it's the easiest way to introduce yourself to the network.</p>
+    <p style="margin:0 0 16px;"><strong>Change your page any time.</strong> This is your private link to add photos or update the words: <a href="${links.edit}" style="color:${SAGE};">edit your page</a>. Anyone with the link can make changes, so please keep it to yourself.</p>
+    `
+    : '';
+  const storySection = links && opts.askForStory
+    ? `
+    <p style="margin:0 0 16px;"><strong>Tell your story.</strong> We publish a Member Spotlight in The Journal, in your own words. Five short questions, and you can skip any two. <a href="${links.story}" style="color:${SAGE};">Tell your story</a>.</p>
     `
     : '';
 
   const body = `
     <p style="margin:0 0 16px;">Dear ${name},</p>
-    <p style="margin:0 0 16px;">Wonderful news — <strong>${listingName}</strong> has been approved and is now live on Yoga Founders Network!</p>
-    <p style="margin:0 0 24px;">Students and practitioners can now discover your space, connect with your teachings, and find their way to your community.</p>
+    <p style="margin:0 0 24px;">Your page is live on Yoga Founders Network. Students can find you there now.</p>
     <p style="margin:0 0 24px;text-align:center;">
-      <a href="${listingUrl}" style="display:inline-block;background-color:${SAGE};color:#ffffff;padding:14px 32px;border-radius:4px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;letter-spacing:0.5px;">View Your Listing</a>
+      <a href="${listingUrl}" style="display:inline-block;background-color:${SAGE};color:#ffffff;padding:14px 32px;border-radius:4px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;letter-spacing:0.5px;">See Your Page</a>
     </p>
+    ${editSection}
     ${storySection}
-    <p style="margin:0 0 16px;">To maximize your visibility, consider upgrading to a <strong>Verified</strong> or <strong>Pro</strong> plan for a featured placement and enhanced profile options.</p>
     <p style="margin:0;">With gratitude,<br/>The Yoga Founders Network Team</p>
   `;
+  return {
+    subject: `Your page is live on Yoga Founders Network: ${listingName}`,
+    html: baseTemplate(`${name} is Live`, body),
+  };
+}
 
-  return getResend().emails.send({
-    from: FROM_EMAIL,
-    to,
-    subject,
-    html: baseTemplate(`${listingName} is Live`, body),
-  });
+export async function sendApprovalEmail(
+  to: string,
+  listingName: string,
+  listingUrl: string,
+  opts: { token?: string | null; askForStory?: boolean } = {}
+) {
+  const { subject, html } = buildApprovalEmail(listingName, listingUrl, opts);
+  return getResend().emails.send({ from: FROM_EMAIL, to, subject, html });
 }
 
 // ── Spotlight Live Email (retry / manual "story" action path) ──────────────

@@ -43,7 +43,7 @@ export default async function EditListingPage(props: {
   return (
     <div className="min-h-screen bg-bg px-6 py-24">
       <div className="max-w-2xl mx-auto">
-        <EditListingForm token={token} name={listing.name} initial={toEditableValues(listing)} />
+        <EditListingForm token={token} name={listing.name} type={listing.type} initial={toEditableValues(listing)} />
       </div>
     </div>
   );

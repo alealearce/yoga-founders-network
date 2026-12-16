@@ -10,7 +10,7 @@ import { ListingEditSchema, allowedImages, editReasons } from '@/lib/listing-edi
 // signed-in owner. Only the fields in ListingEditSchema can be written.
 
 const COLUMNS =
-  'id, name, slug, type, email, status, website, description, tagline, phone, address, yoga_styles, ' +
+  'id, name, slug, type, email, status, website, description, tagline, phone, address, yoga_styles, experience_levels, languages, yoga_alliance_id, ' +
   'social_instagram, social_facebook, social_youtube, social_tiktok, images';
 
 const AuthSchema = z.object({

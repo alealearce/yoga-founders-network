@@ -15,14 +15,14 @@ export const revalidate = 86400;
 
 export async function GET() {
   const categoryLines = LISTING_TYPES.map(
-    (t) => `- [${t.label}](${BASE}${TYPE_PREFIXES[t.id]}): Verified ${t.label.toLowerCase()} listed on ${SITE.name}.`,
+    (t) => `- [${t.label}](${BASE}${TYPE_PREFIXES[t.id]}): ${t.label} listed on ${SITE.name}.`,
   ).join('\n');
 
   const body = `# ${SITE.name}
 
 > ${SITE.description}
 
-${SITE.name} is a global directory connecting practitioners with verified yoga studios, teachers, schools, retreat centers, products, and workshops. Every listing includes contact details, location, yoga styles taught, and (where supplied) imagery and reviews.
+${SITE.name} is a global directory connecting practitioners with yoga studios, teachers, schools, retreat centers, products, and workshops. Every listing includes contact details, location, yoga styles taught, and (where supplied) imagery and reviews.
 
 ## About
 

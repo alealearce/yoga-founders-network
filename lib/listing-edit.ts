@@ -43,6 +43,9 @@ export const ListingEditSchema = z.object({
     .array(z.string().refine((s) => STYLE_LABELS.includes(s), 'Unknown yoga style'))
     .max(12)
     .optional(),
+  experience_levels: z.array(z.string().max(60)).max(20).optional(),
+  languages: z.array(z.string().max(40)).max(40).optional(),
+  yoga_alliance_id: textField(60),
   social_instagram: urlField,
   social_facebook: urlField,
   social_youtube: urlField,

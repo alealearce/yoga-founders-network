@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
           .from('listings')
           .update({ status: 'approved' })
           .eq('id', id)
-          .select('name, slug, email, type')
+          .select('name, slug, email, type, invite_token, founder_story, story_opt_out')
           .single();
 
         if (updateError) {
@@ -86,7 +86,10 @@ export async function POST(req: NextRequest) {
         // spotlight-live email when the spotlight is published.
         if (listing?.email && listing?.name && listing?.slug) {
           const listingUrl = `${SITE.url}${getListingUrl(listing.type, listing.slug)}`;
-          await sendApprovalEmail(listing.email, listing.name, listing.name, listingUrl).catch((err) =>
+          await sendApprovalEmail(listing.email, listing.name, listingUrl, {
+            token: listing.invite_token,
+            askForStory: !listing.founder_story && !listing.story_opt_out,
+          }).catch((err) =>
             console.error('[admin/approve] approval email error:', err)
           );
         }
