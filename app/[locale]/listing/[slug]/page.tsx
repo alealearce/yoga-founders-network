@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import removed from "@/data/removed-listings.json";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getListing, listingsByType } from "@/lib/data/listings";
@@ -53,7 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ListingPage({ params }: Props) {
   const { slug } = await params;
   const listing = getListing(slug);
-  if (!listing) notFound();
+  if (!listing) {
+    // Deleted listings (data/removed-listings.json) send the visitor to their type page.
+    const to = (removed as Record<string, string>)[slug];
+    if (to) permanentRedirect(to);
+    notFound();
+  }
 
   // Member Spotlight: only when a published Journal post exists for this listing.
   const spotlightPost = listing.story_slug ? getPost(listing.story_slug) : null;

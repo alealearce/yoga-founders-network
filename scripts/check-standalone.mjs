@@ -68,6 +68,16 @@ const listings = load("data/listings.json");
 const posts = load("data/posts.json");
 load("data/city-guides/index.json");
 
+// Deleted listings keep a redirect (data/removed-listings.json, read by the
+// listing page). One that is back in listings.json would never show: its link
+// still works but the redirect is dead weight, and a typo there hides a real row.
+const removed = existsSync("data/removed-listings.json") ? JSON.parse(readFileSync("data/removed-listings.json", "utf8")) : {};
+const live = new Set(listings.map((l) => l.slug));
+for (const [slug, to] of Object.entries(removed)) {
+  if (live.has(slug)) problems.push(`removed-listings.json: ${slug} is still in data/listings.json`);
+  if (typeof to !== "string" || !to.startsWith("/")) problems.push(`removed-listings.json: ${slug} has no path to go to`);
+}
+
 function checkImages(label, fields) {
   for (const value of fields) {
     if (typeof value !== "string") continue;
