@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/terms` },
 };
 
-const LAST_UPDATED = "November 3, 2026";
+const LAST_UPDATED = "December 21, 2026";
 
 export default function TermsPage() {
   return (
@@ -32,112 +32,64 @@ export default function TermsPage() {
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
           <div className="bg-surface-card rounded-2xl p-8 lg:p-12 space-y-10 font-sans text-sm text-on-surface-variant leading-relaxed">
 
-            <LegalSection title="1. Acceptance of Terms">
+            <LegalSection title="1. Who we are">
               <p>
-                Yoga Founders Network is operated by 1428093 B.C. LTD., a British Columbia company (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;). By accessing or using Yoga Founders Network at {SITE.url}, you agree to be bound by these Terms of Use. If you do not agree to these terms, please do not use our services.
-              </p>
-              <p>
-                We reserve the right to modify these terms at any time. Continued use of the service after changes constitutes your acceptance of the new terms.
+                Yoga Founders Network ({SITE.url}) is operated by 1428093 B.C. LTD., a British Columbia company. By using the site you agree to these terms. We may change them; the date above shows the current version.
               </p>
             </LegalSection>
 
-            <LegalSection title="2. Description of Services">
+            <LegalSection title="2. What the site is">
               <p>
-                Yoga Founders Network provides a global online directory for yoga studios, teachers, schools, retreats, products, and workshops. We allow yoga businesses and individuals to create listings and allow the public to discover them.
-              </p>
-              <p>
-                We reserve the right to modify, suspend, or discontinue any part of our services at any time without notice.
+                A free directory of yoga studios, teachers, schools, retreats, products and workshops, and a journal. We may change or stop any part of it at any time.
               </p>
             </LegalSection>
 
-            <LegalSection title="3. Listing Submissions">
-              <p>When you submit a listing to our directory, you agree that:</p>
-              <ul className="list-disc list-inside space-y-2 mt-2 pl-2">
-                <li>All information you provide is accurate, current, and complete</li>
-                <li>You have the right to submit the business or practice for listing</li>
-                <li>Your listing does not violate any applicable laws or regulations</li>
-                <li>Your listing does not infringe on any third-party intellectual property rights</li>
-                <li>You will keep your listing information up to date</li>
-              </ul>
-              <p className="mt-4">
-                We reserve the right to reject, remove, or modify any listing at our sole discretion. Grounds for removal include (but are not limited to) inaccurate information, inappropriate content, or violations of these terms.
+            <LegalSection title="3. Listing requests">
+              <p>
+                When you ask to be listed, you confirm the details are accurate, you have the right to submit them, and they do not break any law or anyone else&apos;s rights. You let us publish and share what you send for the directory. We add listings by hand and may decline, edit or remove any of them.
               </p>
             </LegalSection>
 
-            <LegalSection title="4. User Accounts">
+            <LegalSection title="4. Corrections and removal">
               <p>
-                You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.
-              </p>
-              <p>
-                We reserve the right to terminate accounts that violate these terms or that we determine, in our sole discretion, are harmful to the community.
+                To correct or remove a listing, email <a href={`mailto:${SITE.email}`} className="text-primary hover:underline">{SITE.email}</a>.
               </p>
             </LegalSection>
 
-            <LegalSection title="5. Prohibited Conduct">
-              <p>You agree not to:</p>
-              <ul className="list-disc list-inside space-y-2 mt-2 pl-2">
-                <li>Submit false, misleading, or fraudulent listings or information</li>
-                <li>Use our services for any unlawful purpose</li>
-                <li>Harass, abuse, or harm other users or listed businesses</li>
-                <li>Attempt to gain unauthorized access to any part of our services</li>
-                <li>Use automated tools to scrape or collect data without permission</li>
-                <li>Post spam or unsolicited commercial content</li>
-                <li>Submit reviews that are fake, incentivized, or otherwise misleading</li>
-              </ul>
-            </LegalSection>
-
-            <LegalSection title="6. Intellectual Property">
+            <LegalSection title="5. Fair use">
               <p>
-                The Yoga Founders Network name, logo, and all content on this website (except user-submitted content) are the property of Yoga Founders Network and are protected by copyright, trademark, and other intellectual property laws.
-              </p>
-              <p>
-                By submitting content (listings, reviews, images), you grant us a non-exclusive, worldwide, royalty-free license to use, display, and distribute that content in connection with our services.
+                Do not use the site for anything unlawful, try to break into it, send spam through the form, or copy it in bulk with automated tools without permission.
               </p>
             </LegalSection>
 
-            <LegalSection title="7. Payments and Subscriptions">
+            <LegalSection title="6. Content">
               <p>
-                Certain features of our directory (such as verified or pro listings) require payment. All payments are processed securely by Stripe. By making a payment, you agree to Stripe&apos;s Terms of Service.
-              </p>
-              <p>
-                Subscription fees are billed in advance on a recurring basis. You may cancel your subscription at any time; cancellation takes effect at the end of the current billing period. We do not provide refunds for partial billing periods.
+                The Yoga Founders Network name, logo and writing belong to us. Listed businesses keep the rights to their own material.
               </p>
             </LegalSection>
 
-            <LegalSection title="8. Disclaimer of Warranties">
+            <LegalSection title="7. No warranty">
               <p>
-                Our services are provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of any kind, either express or implied. We do not warrant that the services will be uninterrupted, error-free, or completely secure.
-              </p>
-              <p>
-                We are not responsible for the accuracy, completeness, or quality of any listing information. Users should conduct their own due diligence before engaging with listed businesses.
+                The site is provided as is. We do not guarantee that listing details are accurate or current. Check with a business before relying on them.
               </p>
             </LegalSection>
 
-            <LegalSection title="9. Limitation of Liability">
+            <LegalSection title="8. Limit of liability">
               <p>
-                To the maximum extent permitted by applicable law, Yoga Founders Network shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of our services, even if we have been advised of the possibility of such damages.
+                To the extent the law allows, we are not liable for indirect or consequential damages from using the site.
               </p>
             </LegalSection>
 
-            <LegalSection title="10. Governing Law">
+            <LegalSection title="9. Disputes">
               <p>
-                These terms shall be governed by and construed in accordance with applicable law. Any disputes shall be resolved through good-faith negotiation; if that fails, through binding arbitration.
+                Applicable law governs these terms. We try to settle disputes by talking first; if that fails, by binding arbitration.
               </p>
             </LegalSection>
 
-            <LegalSection title="11. Contact Us">
+            <LegalSection title="10. Contact">
               <p>
-                If you have questions about these Terms of Use, please contact us:
+                <a href={`mailto:${SITE.email}`} className="text-primary hover:underline">{SITE.email}</a>
               </p>
-              <div className="mt-3 space-y-1">
-                <p className="font-semibold text-on-surface">1428093 B.C. LTD.</p>
-                <p className="font-semibold text-on-surface">{SITE.name}</p>
-                <p>
-                  <a href={`mailto:${SITE.email}`} className="text-primary hover:underline">
-                    {SITE.email}
-                  </a>
-                </p>
-              </div>
             </LegalSection>
 
           </div>

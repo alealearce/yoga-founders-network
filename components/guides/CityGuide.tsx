@@ -65,7 +65,7 @@ export default function CityGuide({ guide }: { guide: CityGuideData }) {
           ranking and finds an index has been misled by omission. */}
       <p className="mt-8 border-l-2 border-accent pl-5 text-sm leading-relaxed text-on-surface-variant">
         This is an index, not a ranking. Only {guide.ratedCount} of these {guide.studioCount} studios carry
-        enough member ratings to compare, so ordering them would say more about who filled in a profile than
+        enough ratings to compare, so ordering them would say more about who filled in a profile than
         about who teaches well. Alphabetical until that changes.
       </p>
 

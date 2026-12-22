@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Instagram, Linkedin, Facebook, Mail } from "lucide-react";
 import { SITE, COPY } from "@/lib/config/site";
-import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
 
 const FOOTER_LINKS = {
   directory: [
@@ -18,7 +17,6 @@ const FOOTER_LINKS = {
     { label: "Resources",      href: "/resources" },
     { label: "About Us",       href: "/about" },
     { label: "List Your Space",href: "/submit" },
-    { label: "Sign In",        href: "/login" },
   ],
   legal: [
     { label: "Privacy Policy", href: "/privacy" },
@@ -49,8 +47,6 @@ export default function Footer() {
                 {COPY.footer.tagline}
               </p>
             </div>
-            {/* Newsletter */}
-            <NewsletterSignup variant="compact" />
             <a
               href={`mailto:${SITE.email}`}
               className="mt-4 inline-flex items-center gap-2 font-sans text-xs text-on-surface-variant/70 hover:text-on-surface transition-colors duration-300"

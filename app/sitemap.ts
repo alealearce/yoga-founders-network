@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/config/site";
-import { createAdminClient } from "@/lib/supabase/server";
+import { allListings } from "@/lib/data/listings";
+import { createdPosts } from "@/lib/data/posts";
 import { getListingUrl } from "@/lib/utils/listingUrl";
 import { CITY_GUIDES } from "@/lib/cityGuides";
 
-export const revalidate = 3600;
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -32,20 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/terms`,                             changeFrequency: "yearly",  priority: 0.3 },
   ];
 
-  const supabase = createAdminClient();
-
-  const [listingsRes, postsRes] = await Promise.all([
-    supabase
-      .from("listings")
-      .select("slug, type, updated_at")
-      .eq("status", "approved"),
-    supabase
-      .from("blog_posts")
-      .select("slug, updated_at")
-      .eq("is_published", true),
-  ]);
-
-  const listingRoutes: MetadataRoute.Sitemap = (listingsRes.data ?? []).map((l) => ({
+  const listingRoutes: MetadataRoute.Sitemap = allListings().map((l) => ({
     url: `${base}${getListingUrl(l.type, l.slug)}`,
     lastModified: new Date(l.updated_at),
     changeFrequency: "monthly",
@@ -54,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = (postsRes.data ?? []).map((p) => ({
+  const blogRoutes: MetadataRoute.Sitemap = createdPosts().map((p) => ({
     url: `${base}/community/${p.slug}`,
     lastModified: new Date(p.updated_at),
     changeFrequency: "monthly",

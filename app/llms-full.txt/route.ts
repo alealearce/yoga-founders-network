@@ -1,5 +1,5 @@
 import { SITE, LISTING_TYPES } from '@/lib/config/site';
-import { createAdminClient } from '@/lib/supabase/server';
+import { allListings } from '@/lib/data/listings';
 
 const BASE = SITE.url;
 const MAX_PER_TYPE = 200;
@@ -14,20 +14,7 @@ const TYPE_PREFIXES: Record<string, string> = {
   workshop: '/yogaworkshops',
 };
 
-type Row = {
-  name: string;
-  slug: string;
-  type: string;
-  city: string | null;
-  country: string | null;
-  description: string | null;
-  website: string | null;
-  yoga_styles: string[] | null;
-  is_featured: boolean | null;
-  is_verified: boolean | null;
-};
-
-export const revalidate = 3600;
+export const dynamic = 'force-static';
 
 function trim(d: string | null): string {
   if (!d) return '';
@@ -36,31 +23,15 @@ function trim(d: string | null): string {
 }
 
 export async function GET() {
-  let totalCount = 0;
-  const byType: Record<string, Row[]> = {};
-
-  try {
-    const supabase = createAdminClient();
-    const { data, count } = await supabase
-      .from('listings')
-      .select(
-        'name, slug, type, city, country, description, website, yoga_styles, is_featured, is_verified',
-        { count: 'exact' },
-      )
-      .eq('status', 'approved')
-      .order('is_featured', { ascending: false })
-      .order('is_verified', { ascending: false })
-      .order('name', { ascending: true })
-      .limit(MAX_PER_TYPE * LISTING_TYPES.length);
-
-    totalCount = count ?? 0;
-
-    for (const row of (data ?? []) as Row[]) {
-      (byType[row.type] ??= []).push(row);
-    }
-  } catch {
-    // If Supabase is unreachable, return header-only document.
-  }
+  const all = [...allListings()].sort(
+    (a, b) =>
+      Number(b.is_featured) - Number(a.is_featured) ||
+      Number(b.is_verified) - Number(a.is_verified) ||
+      a.name.localeCompare(b.name),
+  );
+  const byType: Record<string, typeof all> = {};
+  for (const row of all) (byType[row.type] ??= []).push(row);
+  const totalCount = all.length;
 
   const lines: string[] = [];
   lines.push(`# ${SITE.name} — Full Index`);
@@ -68,7 +39,7 @@ export async function GET() {
   lines.push(`> ${SITE.description}`);
   lines.push('');
   lines.push(
-    `Machine-readable index of all approved listings on ${SITE.name}. Canonical pages: ${BASE}. Sitemap: ${BASE}/sitemap.xml. Updated hourly.`,
+    `Machine-readable index of all approved listings on ${SITE.name}. Canonical pages: ${BASE}. Sitemap: ${BASE}/sitemap.xml.`,
   );
   lines.push('');
 

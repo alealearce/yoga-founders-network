@@ -16,7 +16,6 @@
  * ones marked, and the page says so.
  */
 
-import { createClient } from '@supabase/supabase-js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,37 +26,13 @@ const OUT_DIR = join(ROOT, 'data', 'city-guides');
 // A city needs real depth before a guide beats the existing search page.
 const MIN_STUDIOS = 12;
 
-function loadEnv() {
-  const env = {};
-  for (const line of readFileSync(join(ROOT, '.env.local'), 'utf8').split('\n')) {
-    const i = line.indexOf('=');
-    if (i < 1 || line.trimStart().startsWith('#')) continue;
-    env[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, '');
-  }
-  return env;
-}
-
 function slugify(s) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 async function main() {
   const write = process.argv.includes('--write');
-  const env = loadEnv();
-  const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-
-  const rows = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from('listings')
-      .select('name, slug, type, city, country, address, website, description, yoga_styles, experience_levels, languages, is_verified, rating_avg, rating_count, status')
-      .eq('status', 'approved')
-      .eq('type', 'studio')
-      .range(from, from + 999);
-    if (error) throw new Error(error.message);
-    rows.push(...data);
-    if (data.length < 1000) break;
-  }
+  const rows = JSON.parse(readFileSync(join(ROOT, 'data', 'listings.json'), 'utf8')).filter((l) => l.type === 'studio');
 
   const byCity = new Map();
   for (const l of rows) {
@@ -71,7 +46,7 @@ async function main() {
     .filter(([, list]) => list.length >= MIN_STUDIOS)
     .sort((a, b) => b[1].length - a[1].length);
 
-  console.log(`${rows.length} approved studios → ${viable.length} cities with ${MIN_STUDIOS}+\n`);
+  console.log(`${rows.length} studios → ${viable.length} cities with ${MIN_STUDIOS}+\n`);
 
   const index = [];
   for (const [key, studios] of viable) {

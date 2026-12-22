@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { fetchApprovedListings } from "@/lib/supabase/listings";
+import { listingsByType, toCard } from "@/lib/data/listings";
 import { getIpLocation } from "@/lib/utils/ipLocation";
 import { PRODUCT_CATEGORIES } from "@/lib/config/categories";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
@@ -21,12 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductsPage() {
-  const [supabase, ipLocation] = await Promise.all([
-    createClient(),
-    getIpLocation(),
-  ]);
+  const ipLocation = await getIpLocation();
 
-  const { listings: products, total } = await fetchApprovedListings(supabase, "product");
+  const products = listingsByType("product");
+  const total = products.length;
 
   return (
     <>
@@ -65,7 +62,7 @@ export default async function ProductsPage() {
       </section>
 
       <FilteredListingGrid
-        listings={products}
+        listings={products.map(toCard)}
         columns="4"
         filterGroups={[
           { label: "Category:", field: "experience_levels", options: [...PRODUCT_CATEGORIES] },

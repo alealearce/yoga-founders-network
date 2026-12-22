@@ -1,7 +1,6 @@
 import { cleanSearchTerm } from "@/lib/search-term";
 import Link from "next/link";
-import { createAdminClient } from "@/lib/supabase/server";
-import type { Listing } from "@/lib/supabase/types";
+import { countries as allCountries, searchListings } from "@/lib/data/listings";
 import { LISTING_TYPES, SITE } from "@/lib/config/site";
 import Badge from "@/components/ui/Badge";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
@@ -30,44 +29,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const typeFilter = type ?? "";
   const countryFilter = (country ?? "").trim();
 
-  const supabase = createAdminClient();
-
-  // Distinct countries across approved listings — powers the country dropdown.
-  const { data: countryRows } = await supabase
-    .from("listings")
-    .select("country")
-    .eq("status", "approved")
-    .not("country", "is", null);
-  const countries = Array.from(
-    new Set((countryRows ?? []).map((r) => r.country).filter(Boolean) as string[])
-  ).sort((a, b) => a.localeCompare(b));
-
-  let results: Listing[] = [];
-
-  if (query || typeFilter || countryFilter) {
-    let req = supabase
-      .from("listings")
-      .select("id, name, slug, type, tagline, city, country, is_verified, is_featured, logo_url")
-      .eq("status", "approved");
-
-    if (typeFilter) {
-      req = req.eq("type", typeFilter);
-    }
-
-    if (countryFilter) {
-      req = req.eq("country", countryFilter);
-    }
-
-    if (query) {
-      const term = cleanSearchTerm(query);
-      req = req.or(
-        `name.ilike.%${term}%,description.ilike.%${term}%,tagline.ilike.%${term}%,city.ilike.%${term}%`
-      );
-    }
-
-    const { data } = await req.order("is_featured", { ascending: false }).limit(48);
-    results = (data ?? []) as Listing[];
-  }
+  const countries = allCountries();
+  const results =
+    query || typeFilter || countryFilter
+      ? searchListings(query ? cleanSearchTerm(query) : "", typeFilter, countryFilter)
+      : [];
 
   return (
     <div className="min-h-screen bg-bg px-6 py-16">

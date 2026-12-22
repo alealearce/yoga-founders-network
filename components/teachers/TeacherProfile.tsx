@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { Listing } from "@/lib/supabase/types";
-import ReviewForm from "@/components/reviews/ReviewForm";
+import type { Listing } from "@/lib/types";
+import { SITE } from "@/lib/config/site";
 import TeacherCard from "@/components/teachers/TeacherCard";
 import TeacherPhoto from "@/components/teachers/TeacherPhoto";
 import { teacherFirstName, teacherFocus, teacherPhoto } from "@/lib/config/teachers";
@@ -12,7 +12,6 @@ interface Props {
   /** Their own words from a published Member Spotlight. */
   quote: string | null;
   storySlug: string | null;
-  reviews: React.ReactNode;
   others: OtherTeacher[];
   othersInCity: boolean;
 }
@@ -20,7 +19,7 @@ interface Props {
 const LINK = "text-accent-text underline underline-offset-4";
 
 /** A teacher's page: the person first, then how to reach them. */
-export default function TeacherProfile({ listing, quote, storySlug, reviews, others, othersInCity }: Props) {
+export default function TeacherProfile({ listing, quote, storySlug, others, othersInCity }: Props) {
   const first = teacherFirstName(listing.name);
   const place = [listing.city, listing.country].filter(Boolean).join(", ");
   const about = (listing.long_description ?? listing.description ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
@@ -48,7 +47,7 @@ export default function TeacherProfile({ listing, quote, storySlug, reviews, oth
       </span>
     )]);
   }
-  if (!listing.owner_id) facts.push(["Is this you?", <Link key="c" href={`/claim/${listing.slug}`} className={LINK}>Claim this page</Link>]);
+  facts.push(["Is this you?", <a key="c" href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Change to ${listing.name}`)}`} className={LINK}>Email us a change</a>]);
 
   return (
     <>
@@ -117,13 +116,6 @@ export default function TeacherProfile({ listing, quote, storySlug, reviews, oth
                 </div>
               </>
             )}
-            {reviews}
-            <details className="mt-10 max-w-2xl">
-              <summary className={`cursor-pointer font-sans text-base ${LINK}`}>
-                {first ? `Taken a class with ${first}? Write a review` : "Taken a class here? Write a review"}
-              </summary>
-              <div className="mt-5"><ReviewForm listingId={listing.id} listingName={listing.name} /></div>
-            </details>
           </div>
           {facts.length > 0 && (
             <dl className="border-t border-outline-variant font-sans text-[15px]">

@@ -2,11 +2,15 @@ import { safeJsonLd } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import type { BlogPost } from "@/lib/supabase/types";
+import { getPost, publishedPosts } from "@/lib/data/posts";
+import { allListings } from "@/lib/data/listings";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
 import { getListingUrl } from "@/lib/utils/listingUrl";
 import { Clock, Calendar, ArrowLeft } from "lucide-react";
+import YogaSilhouette from "@/components/ui/YogaSilhouette";
+
+// Rendered per request, from the file: see the note in lib/data/posts.ts.
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -44,14 +48,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase  = await createClient();
-
-  const { data } = await supabase
-    .from("blog_posts")
-    .select("title, excerpt, cover_image, author, meta_title, meta_description, published_at")
-    .eq("slug", slug)
-    .eq("is_published", true)
-    .single();
+  const data = getPost(slug);
 
   if (!data) return { title: "Post Not Found" };
 
@@ -77,44 +74,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const supabase  = await createClient();
-
-  const [postRes, relatedRes] = await Promise.all([
-    supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_published", true)
-      .single(),
-    supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("is_published", true)
-      .neq("slug", slug)
-      .order("published_at", { ascending: false })
-      .limit(3),
-  ]);
-
-  const post: BlogPost | null = postRes.data;
+  const post = getPost(slug);
   if (!post) notFound();
 
-  const related: BlogPost[] = relatedRes.data ?? [];
+  const related = publishedPosts(3, { not: slug });
 
-  // Member Spotlight cross-link — reverse-lookup the listing this post was
-  // written about (listings.story_post_id → this post's id). Anonymous reads
-  // are scoped by RLS to status = 'approved' (see supabase/schema.sql), so the
-  // status check below is a defensive mirror of that policy, not a substitute.
-  let spotlightListing: { name: string; slug: string; type: string } | null = null;
-  if (post.category === "founder_story") {
-    const { data: sl } = await supabase
-      .from("listings")
-      .select("name, slug, type, city, status")
-      .eq("story_post_id", post.id)
-      .single();
-    if (sl && sl.status === "approved") {
-      spotlightListing = { name: sl.name, slug: sl.slug, type: sl.type };
-    }
-  }
+  // Member Spotlight cross-link: the listing this post was written about.
+  const spotlightListing =
+    post.category === "founder_story" ? allListings().find((l) => l.story_slug === slug) ?? null : null;
 
   const date = post.published_at
     ? new Date(post.published_at).toLocaleDateString("en-US", {
@@ -142,7 +109,9 @@ export default async function BlogPostPage({ params }: Props) {
       "@type": "WebPage",
       "@id": `${SITE.url}/community/${slug}`,
     },
-    ...(post.cover_image ? { image: post.cover_image } : {}),
+    ...(post.cover_image
+      ? { image: post.cover_image.startsWith("/") ? `${SITE.url}${post.cover_image}` : post.cover_image }
+      : {}),
     ...(post.author ? { author: { "@type": "Person", name: post.author } } : {}),
   };
 
@@ -343,7 +312,9 @@ export default async function BlogPostPage({ params }: Props) {
                         className="w-full h-full object-cover transition-transform duration-[600ms]"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-4xl">🪷</div>
+                      <div className="w-full h-full flex items-center justify-center">
+                        <YogaSilhouette pose="lotus" size={72} color="#8C7B60" />
+                      </div>
                     )}
                   </div>
                   <div className="p-5">
@@ -407,7 +378,7 @@ function markdownToHtml(md: string): string {
   for (const line of lines) {
     const trimmed = line.trim();
 
-    const imgMatch = trimmed.match(/^!\[(.*?)\]\((https?:\/\/[^)\s]+)\)$/);
+    const imgMatch = trimmed.match(/^!\[(.*?)\]\(((?:https?:\/\/|\/media\/)[^)\s]+)\)$/);
     if (imgMatch) {
       flushPara();
       closeList();

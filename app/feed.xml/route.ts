@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createdPosts } from '@/lib/data/posts';
 import { SITE } from '@/lib/config/site';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export const dynamic = 'force-static';
 
 function escapeXml(str: string): string {
   return str
@@ -15,26 +14,14 @@ function escapeXml(str: string): string {
 }
 
 export async function GET() {
-  const supabase = createAdminClient();
-
-  const { data: posts, error } = await supabase
-    .from('blog_posts')
-    .select('title, slug, excerpt, author, cover_image, tags, created_at, updated_at')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
-    console.error('[feed.xml] db error:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
+  const posts = createdPosts(50);
 
   const buildDate = new Date().toUTCString();
-  const lastBuildDate = posts?.[0]?.updated_at
+  const lastBuildDate = posts[0]?.updated_at
     ? new Date(posts[0].updated_at).toUTCString()
     : buildDate;
 
-  const items = (posts ?? [])
+  const items = posts
     .map((post) => {
       const url        = `${SITE.url}/community/${post.slug}`;
       const pubDate    = new Date(post.created_at).toUTCString();
@@ -54,7 +41,7 @@ export async function GET() {
       <author>${escapeXml(SITE.email)} (${author})</author>
       <pubDate>${pubDate}</pubDate>
       ${categories}
-      ${post.cover_image ? `<enclosure url="${escapeXml(post.cover_image)}" type="image/jpeg" length="0"/>` : ''}
+      ${post.cover_image ? `<enclosure url="${escapeXml(post.cover_image.startsWith('/') ? SITE.url + post.cover_image : post.cover_image)}" type="image/jpeg" length="0"/>` : ''}
     </item>`;
     })
     .join('');

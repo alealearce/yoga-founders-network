@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { fetchApprovedListings } from "@/lib/supabase/listings";
+import { listingsByType, toCard } from "@/lib/data/listings";
 import { getIpLocation } from "@/lib/utils/ipLocation";
 import { YOGA_CATEGORIES, EXPERIENCE_LEVELS } from "@/lib/config/categories";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
@@ -21,12 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TeachersPage() {
-  const [supabase, ipLocation] = await Promise.all([
-    createClient(),
-    getIpLocation(),
-  ]);
+  const ipLocation = await getIpLocation();
 
-  const { listings: teachers, total } = await fetchApprovedListings(supabase, "teacher");
+  const teachers = listingsByType("teacher");
+  const total = teachers.length;
 
   return (
     <>
@@ -65,7 +62,7 @@ export default async function TeachersPage() {
       </section>
 
       <FilteredListingGrid
-        listings={teachers}
+        listings={teachers.map(toCard)}
         columns="4"
         filterGroups={[
           { field: "yoga_styles", options: YOGA_CATEGORIES.slice(0, 8).map(c => c.label) },

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Globe } from "lucide-react";
 import { countryFlag } from "@/lib/config/countries";
-import type { Listing } from "@/lib/supabase/types";
+import type { ListingCardData } from "@/lib/types";
 import ListingCard from "@/components/directory/ListingCard";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
 
@@ -26,7 +26,7 @@ interface FilterGroup {
 }
 
 interface FilteredListingGridProps {
-  listings: Listing[];
+  listings: ListingCardData[];
   filterGroups: FilterGroup[];
   columns?: "3" | "4";
   emptyTitle?: string;
@@ -150,7 +150,7 @@ export default function FilteredListingGrid({
         if (b.distance === null) return -1;
         return a.distance - b.distance;
       })
-      .map(({ listing, distance }) => ({ ...listing, _distance: distance } as Listing & { _distance: number | null }));
+      .map(({ listing, distance }) => ({ ...listing, _distance: distance } as ListingCardData & { _distance: number | null }));
   }, [baseFiltered, userCoords]);
 
   const gridCols = columns === "4"
@@ -303,7 +303,7 @@ export default function FilteredListingGrid({
                   is_verified={listing.is_verified}
                   is_featured={listing.is_featured}
                   price_range={listing.price_range}
-                  distance_km={(listing as Listing & { _distance?: number | null })._distance ?? null}
+                  distance_km={(listing as ListingCardData & { _distance?: number | null })._distance ?? null}
                 />
               ))}
             </div>

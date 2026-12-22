@@ -66,24 +66,6 @@ export const LISTING_TYPES = [
 
 export type ListingTypeId = typeof LISTING_TYPES[number]["id"];
 
-// ── Founder Story questions (submit form + story pipeline) ──────────────────
-export const FOUNDER_QUESTIONS = [
-  { key: 'origin', label: 'What first brought you to yoga?' },
-  { key: 'leap', label: 'What made you take the leap — teaching, opening your doors, or building this?' },
-  { key: 'hard_truth', label: "What's the hardest part of this work that most people never see?" },
-  { key: 'feeling', label: 'What do you want people to feel when they leave your class, space, or experience?' },
-  { key: 'advice', label: 'What would you tell someone thinking about starting their own yoga journey or business?' },
-] as const
-export type FounderQuestionKey = (typeof FOUNDER_QUESTIONS)[number]['key']
-
-// ── AI Chatbot ───────────────────────────────────────────────────────────────
-export const CHATBOT = {
-  name:     "Lotus",
-  persona:  "You are Lotus, a warm and knowledgeable guide for the Yoga Founders Network. You help visitors discover yoga studios, teachers, retreats, schools, and products worldwide. You speak in a calm, grounded, and encouraging tone — like a trusted yoga teacher who also understands business. Keep responses concise and helpful.",
-  greeting: "Namaste — I'm Lotus, your guide to the Yoga Founders Network. I can help you find studios, teachers, retreats, or anything else in our global yoga community. How can I help?",
-  avatar:   "L",
-} as const;
-
 // ── Homepage Copy ────────────────────────────────────────────────────────────
 export const COPY = {
   hero: {
@@ -93,13 +75,13 @@ export const COPY = {
   searchPlaceholder: "A city, a style, or a name",
   communitySection: {
     title:    "The Journal",
-    subtitle: "Insights, stories, and wisdom from the global yoga community. Every founder who joins gets their story told.",
+    subtitle: "Insights, stories, and wisdom from the global yoga community.",
     cta:      "Read the Journal",
   },
   submitCta: {
     title:       "Do you teach yoga?",
     titleAccent: "Come and be found.",
-    subtitle:    "Your photo, your styles, where you teach, and a way for students to reach you. It is free.",
+    subtitle:    "Your styles, where you teach, and a way for students to reach you. Send us the details and we add you by hand. It is free.",
     cta:         "Join as a teacher",
     ctaOther:    "I run a studio, school or retreat",
     partnerLine: "Run a yoga alliance, a teacher training, a festival, or a studio group?",
@@ -110,21 +92,7 @@ export const COPY = {
   },
 } as const;
 
-// ── Newsletter ───────────────────────────────────────────────────────────────
-export const NEWSLETTER = {
-  title:       "Weekly Sanctuary Dispatches",
-  description: "Curated yoga wisdom, studio spotlights, and community stories — delivered to your inbox every week.",
-  placeholder: "Your email address",
-  cta:         "Subscribe",
-} as const;
-
-// ── Admin ────────────────────────────────────────────────────────────────────
+// ── Where listing requests go ────────────────────────────────────────────────
 export const ADMIN = {
-  secret: process.env.ADMIN_SECRET ?? "",
   emails: ["hi@arce.ca"] as readonly string[],
 } as const;
-
-export function isAdminEmail(email: string | null | undefined): boolean {
-  if (!email) return false;
-  return ADMIN.emails.includes(email.toLowerCase());
-}

@@ -11,7 +11,7 @@ const TYPE_PREFIXES: Record<string, string> = {
   workshop: '/yogaworkshops',
 };
 
-export const revalidate = 86400;
+export const dynamic = 'force-static';
 
 export async function GET() {
   const categoryLines = LISTING_TYPES.map(
@@ -22,7 +22,7 @@ export async function GET() {
 
 > ${SITE.description}
 
-${SITE.name} is a global directory connecting practitioners with yoga studios, teachers, schools, retreat centers, products, and workshops. Every listing includes contact details, location, yoga styles taught, and (where supplied) imagery and reviews.
+${SITE.name} is a global directory connecting practitioners with yoga studios, teachers, schools, retreat centers, products, and workshops. Every listing includes contact details, location, yoga styles taught, and (where supplied) photos.
 
 ## About
 
@@ -40,8 +40,7 @@ ${categoryLines}
 
 ## For Yoga Founders
 
-- [List Your Space](${BASE}/submit): Add a studio, teaching practice, school, retreat, product, or workshop.
-- [Sign in](${BASE}/login): Manage your listings.
+- [List Your Space](${BASE}/submit): Ask to have a studio, teaching practice, school, retreat, product, or workshop added. Requests are added by hand.
 
 ## API / Agent Access
 

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import type { Listing, Review } from "@/lib/supabase/types";
-import { MapPin, Globe, Mail, Phone, BadgeCheck, Star, Instagram, Facebook, Youtube, ArrowRight } from "lucide-react";
+import { getListing, listingsByType } from "@/lib/data/listings";
+import { getPost } from "@/lib/data/posts";
+import { MapPin, Globe, Mail, Phone, BadgeCheck, Instagram, Facebook, Youtube, ArrowRight } from "lucide-react";
 import { guideForCity } from "@/lib/cityGuides";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
 import { getListingUrl } from "@/lib/utils/listingUrl";
@@ -11,9 +11,7 @@ import YogaSilhouette from "@/components/ui/YogaSilhouette";
 import CoverImage from "@/components/ui/CoverImage";
 import TeacherProfile, { type OtherTeacher } from "@/components/teachers/TeacherProfile";
 import { FEATURED_TEACHERS, LEAD_STORY, teacherPhoto } from "@/lib/config/teachers";
-import ReviewForm from "@/components/reviews/ReviewForm";
 import ListingJsonLd from "@/components/directory/ListingJsonLd";
-import { PUBLIC_LISTING_COLUMNS } from "@/lib/supabase/public-columns";
 
 // lucide-react has no TikTok brand mark — small inline glyph, same sizing API.
 function TikTokIcon({ size = 16 }: { size?: number }) {
@@ -24,19 +22,15 @@ function TikTokIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+export const dynamic = "force-dynamic";
+
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase  = await createClient();
-
-  const { data } = await supabase
-    .from("listings")
-    .select("name, description, tagline, images, city, country, type")
-    .eq("slug", slug)
-    .single();
+  const data = getListing(slug);
 
   if (!data) return { title: "Listing Not Found" };
 
@@ -58,51 +52,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ListingPage({ params }: Props) {
   const { slug } = await params;
-  const supabase  = await createClient();
-
-  const [listingRes, reviewsRes] = await Promise.all([
-    supabase
-      .from("listings")
-      .select<string, Listing>(PUBLIC_LISTING_COLUMNS)
-      .eq("slug", slug)
-      .eq("status", "approved")
-      .single(),
-    supabase
-      .from("reviews")
-      .select("*")
-      .eq("is_approved", true)
-      .order("created_at", { ascending: false })
-      .limit(10),
-  ]);
-
-  const listing: Listing | null = listingRes.data;
+  const listing = getListing(slug);
   if (!listing) notFound();
 
-  // Filter reviews for this listing
-  const allReviews: Review[] = reviewsRes.data ?? [];
-  const reviews = allReviews.filter(r => r.listing_id === listing.id);
-
-  // Member Spotlight — only when a Journal post exists for this listing AND is published.
-  let spotlightPost: { slug: string; title: string; pull_quote: string | null } | null = null;
-  if (listing.story_post_id) {
-    const { data: sp } = await supabase
-      .from("blog_posts")
-      .select("slug, title, is_published, pull_quote")
-      .eq("id", listing.story_post_id)
-      .single();
-    if (sp?.is_published) spotlightPost = { slug: sp.slug, title: sp.title, pull_quote: sp.pull_quote };
-  }
+  // Member Spotlight: only when a published Journal post exists for this listing.
+  const spotlightPost = listing.story_slug ? getPost(listing.story_slug) : null;
   const firstName = listing.name.split(" ")[0];
 
   if (listing.type === "teacher") {
-    const { data } = await supabase
-      .from("listings")
-      .select<string, OtherTeacher>("slug, name, city, country, images, yoga_styles, is_verified")
-      .eq("status", "approved")
-      .eq("type", "teacher")
-      .neq("slug", listing.slug)
-      .limit(500);
-    const withPhoto = (data ?? []).filter(t => teacherPhoto(t.images));
+    const data = listingsByType("teacher", "created_at")
+      .reverse()
+      .filter(t => t.slug !== listing.slug);
+    const withPhoto = data.filter(t => teacherPhoto(t.images));
     const sameCity = withPhoto.filter(t => t.city === listing.city);
     const rank = new Map(FEATURED_TEACHERS.map((t, i) => [t.slug, i]));
     const byPick = (a: OtherTeacher, b: OtherTeacher) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99);
@@ -110,17 +71,11 @@ export default async function ListingPage({ params }: Props) {
 
     return (
       <>
-        <ListingJsonLd listing={listing} reviews={reviews} />
+        <ListingJsonLd listing={listing} />
         <TeacherProfile
           listing={listing}
           quote={spotlightPost ? (spotlightPost.slug === LEAD_STORY.slug ? LEAD_STORY.quote : spotlightPost.pull_quote) : null}
           storySlug={spotlightPost?.slug ?? null}
-          reviews={reviews.length > 0 && (
-            <div className="mt-12 max-w-2xl">
-              <h2 className="font-serif text-2xl text-on-surface mb-5">Reviews</h2>
-              <div className="space-y-4">{reviews.map(r => <ReviewCard key={r.id} review={r} />)}</div>
-            </div>
-          )}
           others={(othersInCity ? sameCity : withPhoto).sort(byPick).slice(0, 4)}
           othersInCity={othersInCity}
         />
@@ -151,7 +106,7 @@ export default async function ListingPage({ params }: Props) {
 
   return (
     <>
-      <ListingJsonLd listing={listing} reviews={reviews} />
+      <ListingJsonLd listing={listing} />
 
       {/* Hero — only when there's a real image; otherwise a slim brand band */}
       {coverImage ? (
@@ -344,23 +299,6 @@ export default async function ListingPage({ params }: Props) {
                 </div>
               )}
             </div>
-
-            {/* Reviews */}
-            {reviews.length > 0 && (
-              <div>
-                <h2 className="font-serif text-xl text-on-surface mb-6">
-                  Reviews
-                </h2>
-                <div className="space-y-4">
-                  {reviews.map(review => (
-                    <ReviewCard key={review.id} review={review} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Review Form */}
-            <ReviewForm listingId={listing.id} listingName={listing.name} />
           </div>
 
           {/* Sidebar */}
@@ -433,23 +371,17 @@ export default async function ListingPage({ params }: Props) {
               )}
             </div>
 
-            {/* Claim — only when the listing is unowned */}
-            {!listing.owner_id && (
-              <div className="bg-surface-low rounded-2xl p-6 space-y-3">
-                <h3 className="font-serif text-sm text-on-surface">
-                  Is this your listing?
-                </h3>
-                <p className="font-sans text-xs text-on-surface-variant leading-relaxed">
-                  Claim it to manage details, add photos, and (optionally) display a Yoga Alliance credential.
-                </p>
-                <Link
-                  href={`/claim/${listing.slug}`}
-                  className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-[2px] font-sans text-xs font-semibold text-on-surface border border-outline-variant/40 hover:bg-surface-card transition-all duration-300"
-                >
-                  Claim this listing
-                </Link>
-              </div>
-            )}
+            {/* Corrections and removals come by email. */}
+            <p className="font-sans text-xs text-on-surface-variant leading-relaxed bg-surface-low rounded-2xl p-6">
+              Is this your listing? To correct or remove it, email{" "}
+              <a
+                href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Change to ${listing.name}`)}`}
+                className="text-accent-text underline underline-offset-4 break-all"
+              >
+                {SITE.email}
+              </a>
+              .
+            </p>
 
             {/* Social */}
             {(listing.social_instagram || listing.social_facebook || listing.social_youtube || listing.social_tiktok) && (
@@ -514,39 +446,5 @@ export default async function ListingPage({ params }: Props) {
         </div>
       </div>
     </>
-  );
-}
-
-function ReviewCard({ review }: { review: Review }) {
-  return (
-    <div className="bg-surface-card rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-4 mb-3">
-        <div>
-          <p className="font-sans text-sm font-semibold text-on-surface">
-            {review.user_name}
-          </p>
-          <p className="font-sans text-xs text-on-surface-variant">
-            {new Date(review.created_at).toLocaleDateString("en-US", {
-              year: "numeric", month: "long", day: "numeric",
-            })}
-          </p>
-        </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              size={12}
-              className={i < review.rating
-                ? "text-amber-500 fill-amber-500"
-                : "text-outline-variant"
-              }
-            />
-          ))}
-        </div>
-      </div>
-      <p className="font-sans text-sm text-on-surface-variant leading-relaxed">
-        {review.body}
-      </p>
-    </div>
   );
 }

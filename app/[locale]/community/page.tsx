@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import type { BlogPost } from "@/lib/supabase/types";
+import { publishedPosts } from "@/lib/data/posts";
+import type { PostCard } from "@/lib/types";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
 import YogaSilhouette from "@/components/ui/YogaSilhouette";
 
@@ -19,8 +19,6 @@ const BLOG_CATEGORIES = [
 function categoryLabel(id: string): string {
   return BLOG_CATEGORIES.find((c) => c.id === id)?.label ?? id.replace(/_/g, " ");
 }
-
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "The Journal",
@@ -43,22 +41,7 @@ export default async function CommunityPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = await createClient();
-
-  let query = supabase
-    .from("blog_posts")
-    .select("*")
-    .eq("is_published", true)
-    .order("published_at", { ascending: false })
-    .limit(25);
-
-  if (searchParams.category) {
-    query = query.eq("category", searchParams.category);
-  }
-
-  const { data } = await query;
-
-  const posts: BlogPost[] = data ?? [];
+  const posts = publishedPosts(25, { category: searchParams.category });
   const featured = posts[0] ?? null;
   const rest     = posts.slice(1);
 
@@ -192,7 +175,7 @@ export default async function CommunityPage(
   );
 }
 
-function BlogPostCard({ post }: { post: BlogPost }) {
+function BlogPostCard({ post }: { post: PostCard }) {
   const date = post.published_at
     ? new Date(post.published_at).toLocaleDateString("en-US", {
         month: "long", day: "numeric", year: "numeric",

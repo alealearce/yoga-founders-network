@@ -2,9 +2,8 @@ import { safeJsonLd } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import CityGuide from "@/components/guides/CityGuide";
-import { getCityGuide, CITY_GUIDES } from "@/lib/cityGuides";
+import { getCityGuide } from "@/lib/cityGuides";
 import { SITE } from "@/lib/config/site";
-import { routing } from "@/routing";
 
 const BASE = SITE.url;
 
@@ -12,14 +11,8 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-// Guides are files in the repo, so every page prerenders. The locale has to be
-// named alongside the slug — this route sits under [locale], and without it
-// Next has no parent params to pair the slugs with and prerenders nothing.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => CITY_GUIDES.map((g) => ({ locale, slug: g.slug })));
-}
+// Rendered per request from the files in data/city-guides.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;

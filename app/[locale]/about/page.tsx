@@ -2,8 +2,8 @@ import { safeJsonLd } from "@/lib/jsonLd";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import type { BlogPost, Listing } from "@/lib/supabase/types";
+import { getListing } from "@/lib/data/listings";
+import { getPost } from "@/lib/data/posts";
 import { FEATURED_TEACHERS, LEAD_STORY, STORIES } from "@/lib/config/teachers";
 import { getListingUrl } from "@/lib/utils/listingUrl";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
@@ -49,11 +49,11 @@ const TEACHERS = FEATURED_TEACHERS.slice(0, 6);
 const FOR_TEACHERS = [
   {
     title: "Your own page",
-    description: "Your photo, your styles, where you teach, and a direct line for students to reach you. Listing is free.",
+    description: "Your styles, where you teach, and a direct line for students to reach you. Send us the details and we add the page by hand. Listing is free.",
   },
   {
-    title: "Your story, told",
-    description: "Answer five short questions. We publish your Member Spotlight in The Journal, in your words.",
+    title: "Stories from teachers",
+    description: "The Member Spotlights in The Journal tell how teachers came to yoga, in their own words.",
   },
   {
     title: "Students near you",
@@ -61,35 +61,16 @@ const FOR_TEACHERS = [
   },
 ];
 
-type TeacherRow = Pick<Listing, "slug" | "type" | "name" | "city" | "country" | "images" | "yoga_styles">;
-
 const EYEBROW = "font-sans text-xs font-bold tracking-[0.18em] text-on-surface-variant uppercase";
 
-export default async function AboutPage() {
-  const supabase = await createClient();
-
-  const [teachersRes, postsRes] = await Promise.all([
-    supabase
-      .from("listings")
-      .select<string, TeacherRow>("slug, type, name, city, country, images, yoga_styles")
-      .eq("status", "approved")
-      .in("slug", TEACHERS.map(t => t.slug)),
-    supabase
-      .from("blog_posts")
-      .select<string, Pick<BlogPost, "slug">>("slug")
-      .eq("is_published", true)
-      .in("slug", [LEAD_STORY.slug, ...STORIES.map(s => s.slug)]),
-  ]);
-
-  const rows = new Map((teachersRes.data ?? []).map(row => [row.slug, row]));
+export default function AboutPage() {
   const teachers = TEACHERS.flatMap(t => {
-    const row = rows.get(t.slug);
+    const row = getListing(t.slug);
     return row?.images?.[0] ? [{ ...row, photo: row.images[0], focus: t.focus }] : [];
   });
 
-  const published = new Set((postsRes.data ?? []).map(p => p.slug));
-  const lead = published.has(LEAD_STORY.slug) ? LEAD_STORY : null;
-  const stories = STORIES.filter(s => published.has(s.slug));
+  const lead = getPost(LEAD_STORY.slug) ? LEAD_STORY : null;
+  const stories = STORIES.filter(s => getPost(s.slug));
 
   return (
     <>

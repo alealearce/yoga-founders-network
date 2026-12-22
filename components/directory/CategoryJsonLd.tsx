@@ -1,6 +1,6 @@
 import { safeJsonLd } from "@/lib/jsonLd";
 import { SITE } from "@/lib/config/site";
-import type { Listing } from "@/lib/supabase/types";
+import type { Listing } from "@/lib/types";
 
 const TYPE_PREFIXES: Record<string, string> = {
   studio:   "/yogastudio",

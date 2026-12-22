@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { fetchApprovedListings } from "@/lib/supabase/listings";
+import { listingsByType, toCard } from "@/lib/data/listings";
 import { getIpLocation } from "@/lib/utils/ipLocation";
 import { SCHOOL_CERTIFICATIONS } from "@/lib/config/categories";
 import { SITE, DEFAULT_OG_IMAGE } from "@/lib/config/site";
@@ -21,12 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default async function SchoolsPage() {
-  const [supabase, ipLocation] = await Promise.all([
-    createClient(),
-    getIpLocation(),
-  ]);
+  const ipLocation = await getIpLocation();
 
-  const { listings: schools, total } = await fetchApprovedListings(supabase, "school");
+  const schools = listingsByType("school");
+  const total = schools.length;
 
   return (
     <>
@@ -65,7 +62,7 @@ export default async function SchoolsPage() {
       </section>
 
       <FilteredListingGrid
-        listings={schools}
+        listings={schools.map(toCard)}
         filterGroups={[
           { label: "Certification:", field: "experience_levels", options: [...SCHOOL_CERTIFICATIONS] },
         ]}

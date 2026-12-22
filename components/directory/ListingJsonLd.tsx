@@ -1,7 +1,7 @@
 import { safeJsonLd } from "@/lib/jsonLd";
 import { SITE } from "@/lib/config/site";
 import { getListingUrl } from "@/lib/utils/listingUrl";
-import type { Listing, Review } from "@/lib/supabase/types";
+import type { Listing } from "@/lib/types";
 
 // Keep in sync with CategoryJsonLd.tsx — one schema.org type per listing type.
 const SCHEMA_TYPE: Record<string, string> = {
@@ -26,11 +26,9 @@ const HUBS: Record<string, { url: string; name: string }> = {
 
 interface Props {
   listing: Listing;
-  /** Approved reviews actually rendered on the page — drives AggregateRating. */
-  reviews: Review[];
 }
 
-export default function ListingJsonLd({ listing, reviews }: Props) {
+export default function ListingJsonLd({ listing }: Props) {
   const canonical = `${SITE.url}${getListingUrl(listing.type, listing.slug)}`;
   const hub = HUBS[listing.type] ?? HUBS.studio;
 
@@ -44,7 +42,7 @@ export default function ListingJsonLd({ listing, reviews }: Props) {
   if (description) entity.description = description.slice(0, 500);
 
   const image = listing.images?.[0] ?? listing.logo_url;
-  if (image) entity.image = image;
+  if (image) entity.image = image.startsWith("/") ? `${SITE.url}${image}` : image;
 
   if (listing.address || listing.city || listing.country) {
     entity.address = {
@@ -74,19 +72,6 @@ export default function ListingJsonLd({ listing, reviews }: Props) {
     listing.social_tiktok,
   ].filter(Boolean) as string[];
   if (sameAs.length > 0) entity.sameAs = sameAs;
-
-  // AggregateRating only from real, rendered reviews — never fabricated.
-  if (reviews.length > 0) {
-    const avg =
-      reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-    entity.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: Math.round(avg * 10) / 10,
-      reviewCount: reviews.length,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
 
   const entityJson = {
     "@context": "https://schema.org",

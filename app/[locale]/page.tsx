@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { allListings } from "@/lib/data/listings";
+import { createdPosts, getPost } from "@/lib/data/posts";
 import { COPY, SITE } from "@/lib/config/site";
-import type { Listing, BlogPost } from "@/lib/supabase/types";
+import type { PostCard } from "@/lib/types";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import TeacherCard from "@/components/teachers/TeacherCard";
@@ -31,51 +32,23 @@ const CATEGORIES = [
   { name: "Workshops",        type: "workshop", href: "/yogaworkshops", desc: "One subject, in depth" },
 ];
 
-type TeacherRow = Pick<Listing, "slug" | "name" | "city" | "country" | "images" | "yoga_styles" | "is_verified">;
-
 const MORE = "font-sans text-base text-accent-text underline underline-offset-4";
 
-export default async function HomePage() {
-  const supabase = await createClient();
-
-  const [teachersRes, storiesRes, postsRes, registerRes] = await Promise.all([
-    supabase
-      .from("listings")
-      .select<string, TeacherRow>("slug, name, city, country, images, yoga_styles, is_verified")
-      .eq("status", "approved")
-      .in("slug", FEATURED_TEACHERS.map(t => t.slug)),
-    supabase
-      .from("blog_posts")
-      .select<string, Pick<BlogPost, "slug">>("slug")
-      .eq("is_published", true)
-      .in("slug", STORIES.map(s => s.slug)),
-    supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(3),
-    supabase
-      .from("listings")
-      .select("country, type")
-      .eq("status", "approved"),
-  ]);
+export default function HomePage() {
+  const register = allListings();
 
   // The hand-picked teachers, in order, as long as each is still listed with a photo.
-  const rows = new Map((teachersRes.data ?? []).map(r => [r.slug, r]));
+  const rows = new Map(register.map(r => [r.slug, r]));
   const picked = FEATURED_TEACHERS.flatMap(t => {
     const row = rows.get(t.slug);
     const photo = teacherPhoto(row?.images);
     return row && photo ? [{ ...row, name: t.name ?? row.name, photo, focus: t.focus }] : [];
   });
   const teachers = picked.slice(0, 6);
-  const published = new Set((storiesRes.data ?? []).map(p => p.slug));
-  const stories = STORIES.filter(s => published.has(s.slug));
+  const stories = STORIES.filter(s => getPost(s.slug));
+  const posts = createdPosts(3);
 
-  const posts: BlogPost[]   = postsRes.data ?? [];
-  const register = (registerRes.data ?? []) as { country: string | null; type: string }[];
-
-  // The register in numbers — countries and per-category counts, one query.
+  // The register in numbers: countries and per-category counts.
   const countryCounts = new Map<string, number>();
   const typeCounts    = new Map<string, number>();
   for (const row of register) {
@@ -249,7 +222,7 @@ export default async function HomePage() {
 
 // ── Blog Card ────────────────────────────────────────────────────────────────
 
-function BlogCard({ post }: { post: BlogPost }) {
+function BlogCard({ post }: { post: PostCard }) {
   return (
     <Link
       href={`/community/${post.slug}`}
