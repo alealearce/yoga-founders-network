@@ -36,6 +36,9 @@ export interface Listing {
   updated_at: string;
   /** Slug of this listing's published Member Spotlight, if it has one. */
   story_slug: string | null;
+  /** Show images after the first as a Photos section on the listing page.
+      Set by hand, one listing at a time, when an owner sends photos. */
+  gallery?: boolean;
 }
 
 /** What lists and cards need. Long text stays out of list pages. */

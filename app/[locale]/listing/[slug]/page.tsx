@@ -253,6 +253,28 @@ export default async function ListingPage({ params }: Props) {
               </div>
             )}
 
+            {/* Photos: the images after the cover, only where the row asks for it */}
+            {listing.gallery && listing.images?.length > 1 && (
+              <div>
+                <h2 className="font-serif text-xl text-on-surface mb-4">
+                  Photos
+                </h2>
+                <div className="columns-2 gap-3">
+                  {listing.images.slice(1).map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={src}
+                      src={src}
+                      alt={`${listing.name}, photo ${i + 2}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="mb-3 w-full break-inside-avoid rounded-[2px] border border-outline-variant/40"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Member Spotlight cross-link */}
             {spotlightPost && (
               <Link
