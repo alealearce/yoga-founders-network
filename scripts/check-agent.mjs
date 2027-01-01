@@ -28,6 +28,23 @@ try {
   // tsx's require form is the one that resolves the "@/" paths here.
   const { searchListings } = require("../lib/agent/index.ts", import.meta.url);
   if (!searchListings({ limit: 1 }).results.length) problems.push("searchListings returns nothing");
+
+  // No rating or review count in any text the API returns (the contract bans
+  // Google's). Links and slugs are not text, so they are left out.
+  const RATING = /\d(\.\d)?\s*(\/|out of)\s*5\b|\d[\d,]*\s+(google\s+)?reviews|rated\s+\d|rating on google/i;
+  const LINKS = new Set(["url", "website", "social", "slug"]);
+  const textOf = (v) =>
+    typeof v === "string" ? [v] : v && typeof v === "object"
+      ? Object.entries(v).flatMap(([k, x]) => (LINKS.has(k) ? [] : textOf(x)))
+      : [];
+  for (let offset = 0, total = 1; offset < total; offset += 25) {
+    const page = searchListings({ limit: 25, offset });
+    total = page.total;
+    for (const listing of page.results) {
+      const hit = textOf(listing).find((t) => RATING.test(t));
+      if (hit) problems.push(`${listing.slug} returns a rating in its text: ${hit.match(RATING)[0]}`);
+    }
+  }
 } catch (e) {
   problems.push(`lib/agent cannot run: ${e.message}`);
 }

@@ -57,8 +57,36 @@ function clean<T extends Record<string, unknown>>(o: T): T | undefined {
   return kept.length ? (Object.fromEntries(kept) as T) : undefined;
 }
 
+// No rating or review count that came from Google may leave through the API,
+// including one written into a listing's own text. The whole sentence goes.
+const STATES_A_RATING = new RegExp(
+  [
+    String.raw`\d(\.\d)?\s*(\/|out of)\s*5\b`,
+    String.raw`\brated\s+\d`,
+    String.raw`\brating\s+(of\s+)?\d`,
+    String.raw`\d\.\d[\s-]*(star\s+)?(stars?|rating)\b`,
+    String.raw`\d[\s-]*stars\b`,
+    String.raw`\d[\d,]*\+?\s+(google\s+|(five|5)[\s-]star\s+)?reviews?\b`,
+    String.raw`\b(five|5)[\s-]star\s+(reviews?|rating)\b`,
+    String.raw`\bgoogle\s+(reviews?|rating)\b`,
+    String.raw`\b(reviews?|rating)\s+on\s+google\b`,
+  ].join("|"),
+  "i",
+);
+
+/** The text with every sentence that states a rating removed, on one line. */
+export function withoutRatings(value: string | null | undefined): string {
+  return (value ?? "")
+    .split(/\n+|(?<=[.!?]["'\u201d\u2019)]?)\s+/)
+    .filter((sentence) => !STATES_A_RATING.test(sentence))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function summarise(l: Listing): string | undefined {
-  const s = (l.description || l.tagline || l.long_description || "").replace(/\s+/g, " ").trim();
+  const s =
+    withoutRatings(l.description) || withoutRatings(l.tagline) || withoutRatings(l.long_description);
   if (!s) return undefined;
   return s.length <= MAX_SUMMARY ? s : `${s.slice(0, MAX_SUMMARY - 3).trimEnd()}...`;
 }
