@@ -116,6 +116,25 @@ export default function TeacherProfile({ listing, quote, storySlug, others, othe
                 </div>
               </>
             )}
+            {/* Photos: the images after the cover, only where the row asks for it (same rule as the listing page) */}
+            {listing.gallery && listing.images?.length > 1 && (
+              <div className="mt-10 max-w-2xl">
+                <h2 className="font-serif text-display-sm text-on-surface mb-5">Photos</h2>
+                <div className="columns-2 gap-3">
+                  {listing.images.slice(1).map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={src}
+                      src={src}
+                      alt={`${listing.name}, photo ${i + 2}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="mb-3 w-full break-inside-avoid rounded-[2px] border border-outline-variant/40"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           {facts.length > 0 && (
             <dl className="border-t border-outline-variant font-sans text-[15px]">
