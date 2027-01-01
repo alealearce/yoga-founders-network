@@ -5,5 +5,5 @@ import { routing } from './routing';
 export default createIntlMiddleware(routing);
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|en/opengraph-image|en/twitter-image|icon|sitemap|robots|.*\\..*).*)'],
+  matcher: ['/((?!api|mcp|_next|_vercel|en/opengraph-image|en/twitter-image|icon|sitemap|robots|.*\\..*).*)'],
 };

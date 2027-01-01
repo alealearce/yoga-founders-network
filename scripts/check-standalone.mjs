@@ -18,7 +18,7 @@ const BANNED_IN_CODE = [
 // Email is allowed in one place: the request form's route.
 const EMAIL_ONLY = [/process\.env\.RESEND|api\.resend\.com/, "uses the email service outside app/api/list-request"];
 const EMAIL_DIR = join("app", "api", "list-request") + sep;
-const ALLOWED_API = new Set(["health", "stats", "list-request"]);
+const ALLOWED_API = new Set(["health", "stats", "list-request", "agent"]);
 
 const problems = [];
 
@@ -44,7 +44,7 @@ for (const p of ["middleware.ts", "next.config.mjs"]) if (existsSync(p)) checkFi
 
 if (existsSync("app/api")) {
   for (const name of readdirSync("app/api")) {
-    if (!ALLOWED_API.has(name)) problems.push(`app/api/${name} is a new API route; the site has only health, stats and list-request`);
+    if (!ALLOWED_API.has(name)) problems.push(`app/api/${name} is a new API route; the site has only health, stats, list-request and agent (read-only)`);
   }
 }
 

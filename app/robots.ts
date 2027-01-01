@@ -16,16 +16,19 @@ export default function robots(): MetadataRoute.Robots {
     'CCBot',
   ];
 
+  // The public read-only data for agents, inside the otherwise closed /api/.
+  const forAgents = ['/api/agent/', '/mcp', '/openapi.json'];
+
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: ['/', ...forAgents],
         disallow: ['/api/', '/admin', '/dashboard', '/search'],
       },
       ...aiAgents.map((userAgent) => ({
         userAgent,
-        allow: ['/', '/llms.txt', '/llms-full.txt'],
+        allow: ['/', '/llms.txt', '/llms-full.txt', ...forAgents],
         disallow: ['/api/', '/admin', '/dashboard', '/search'],
       })),
     ],

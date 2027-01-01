@@ -1,4 +1,5 @@
 import { SITE, LISTING_TYPES } from '@/lib/config/site';
+import { FOR_AGENTS } from '@/lib/agent/llms';
 
 const BASE = SITE.url;
 
@@ -47,6 +48,8 @@ ${categoryLines}
 A machine-readable index of all approved listings is available at [${BASE}/llms-full.txt](${BASE}/llms-full.txt). XML sitemap: [${BASE}/sitemap.xml](${BASE}/sitemap.xml).
 
 For automated access requests or data partnerships, contact ${SITE.supportEmail}.
+
+${FOR_AGENTS}
 
 ## Contact
 

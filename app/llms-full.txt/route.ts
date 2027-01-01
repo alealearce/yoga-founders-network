@@ -1,5 +1,6 @@
 import { SITE, LISTING_TYPES } from '@/lib/config/site';
 import { allListings } from '@/lib/data/listings';
+import { FOR_AGENTS } from '@/lib/agent/llms';
 
 const BASE = SITE.url;
 const MAX_PER_TYPE = 200;
@@ -41,6 +42,8 @@ export async function GET() {
   lines.push(
     `Machine-readable index of all approved listings on ${SITE.name}. Canonical pages: ${BASE}. Sitemap: ${BASE}/sitemap.xml.`,
   );
+  lines.push('');
+  lines.push(FOR_AGENTS);
   lines.push('');
 
   for (const t of LISTING_TYPES) {
